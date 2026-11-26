@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" class="fish">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sam — IT & Security, Lagos</title>
+<meta name="description" content="Sam: IT support and security, open to IT roles and creative tech. Work, projects and hobbies, on a dive from the beach to the deep sea.">
+<meta name="theme-color" content="#04132a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sam — IT & Security, Lagos">
+<meta property="og:description" content="IT support and security, open to IT roles and creative tech. A portfolio you dive into.">
+<meta property="og:image" content="/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- One type family: Geist for everything, Geist Mono only for numbers (dates, depths) -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body data-tone="light">
+
+<!-- Layer sandwich: back canvas · page (main) · front canvas · fixed UI -->
+<canvas id="ocean" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<!-- a plain cover that fades away as soon as the fonts are in (or after 1.2 s at most) -->
+<div id="loader" aria-hidden="true"></div>
+
+<main id="main">
+  <!-- SURFACE -->
+  <section id="surface" class="zone">
+    <!-- The name is written into the sand canvas (beach.js); this heading keeps its place and stays readable to screen readers. -->
+    <h1 class="sandname" id="h-name"></h1>
+    <div class="wrap hero">
+      <p class="meta" id="h-kicker"></p>
+      <p class="role" id="h-role"></p>
+      <p class="lede" id="h-lede"></p>
+      <button class="cue" data-goto="shallows">
+        <svg width="12" height="18" viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6 1v15M1.5 11.5 6 16l4.5-4.5"/></svg>
+        Scroll to dive
+      </button>
+    </div>
+    <button class="bottle" id="bottle" aria-label="Message in a bottle: about me">
+      <!-- an old green glass bottle, half floating: paper scroll and twine inside, cork stopper -->
+      <svg width="104" height="45" viewBox="0 0 120 52" aria-hidden="true">
+        <defs>
+          <linearGradient id="bg-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fcfb4" stop-opacity=".55"/><stop offset=".45" stop-color="#4f8f74" stop-opacity=".5"/><stop offset="1" stop-color="#2c5f4c" stop-opacity=".75"/></linearGradient>
+          <linearGradient id="bg-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe2c4"/><stop offset=".5" stop-color="#e2cfa6"/><stop offset="1" stop-color="#b9a074"/></linearGradient>
+          <linearGradient id="bg-cork" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b48a5c"/><stop offset="1" stop-color="#7a5634"/></linearGradient>
+          <radialGradient id="bg-shadow"><stop offset="0" stop-color="#062a3a" stop-opacity=".35"/><stop offset="1" stop-color="#062a3a" stop-opacity="0"/></radialGradient>
+        </defs>
+        <ellipse cx="58" cy="46" rx="54" ry="5" fill="url(#bg-shadow)"/>
+        <path d="M8 26c0-9 6-15 16-15h50c6 0 9 3 13 6l4 3h10c2 0 3 1 3 3v6c0 2-1 3-3 3H91l-4 3c-4 3-7 6-13 6H24C14 41 8 35 8 26z" fill="url(#bg-glass)"/>
+        <rect x="22" y="19" width="52" height="14" rx="7" fill="url(#bg-paper)" opacity=".85"/>
+        <path d="M44 19v14" stroke="#8a6a3c" stroke-width="1.6" opacity=".7"/>
+        <rect x="103" y="20.5" width="10" height="11" rx="2" fill="url(#bg-cork)"/>
+        <path d="M14 18c4-4 9-5 16-5h40" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>
+        <path d="M8 26c0-9 6-15 16-15h50c6 0 9 3 13 6l4 3h10c2 0 3 1 3 3v6c0 2-1 3-3 3H91l-4 3c-4 3-7 6-13 6H24C14 41 8 35 8 26z" fill="none" stroke="rgba(220,255,240,.45)" stroke-width="1"/>
+      </svg>
+    </button>
+  </section>
+
+  <!-- SHALLOWS: ABOUT + WORK -->
+  <section id="shallows" class="zone">
+    <div class="block" id="about">
+      <header class="b-head"><p class="meta">10 m — Message in a bottle</p><h2>About</h2></header>
+      <div class="b-body prose" id="about-body"></div>
+    </div>
+    <div class="block">
+      <header class="b-head"><p class="meta">25 m — The shallows</p><h2>Work</h2><p class="sub">Where I've earned my keep, newest first.</p></header>
+      <div class="b-body">
+        <div class="entries" data-list="jobs"></div>
+        <div class="training"><p class="meta">Training</p><ul id="training"></ul></div>
+        <p class="earlier" id="earlier"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- REEF: PROJECTS -->
+  <section id="reef" class="zone">
+    <div class="block">
+      <header class="b-head"><p class="meta">60 m — The reef</p><h2>Things I've built</h2><p class="sub">Some live, some half-finished, all mine.</p></header>
+      <div class="b-body"><div class="entries" data-list="projects"></div></div>
+    </div>
+  </section>
+
+  <!-- TWILIGHT: HOBBIES -->
+  <section id="twilight" class="zone">
+    <div class="block">
+      <header class="b-head"><p class="meta">300 m — The twilight zone</p><h2>Off the clock</h2><p class="sub">The stuff I'd do for free. Most of it, I do. Down here, things only show up in the light.</p></header>
+      <div class="b-body"><div class="entries" data-list="hobbies"></div></div>
+    </div>
+  </section>
+
+  <!-- ABYSS: CONTACT -->
+  <section id="abyss" class="zone">
+    <div class="block contact">
+      <header class="b-head"><p class="meta">1,500 m — The deep</p><h2>Made it this far down?</h2><p class="sub">Then we should probably talk.</p></header>
+      <!-- The email and links glow faintly on the seabed and brighten in the lure's light. -->
+      <div class="b-body seabed">
+        <div class="mail"><a id="mail" data-glow></a><button class="textbtn" id="copy">Copy</button></div>
+        <ul class="links" id="links"></ul>
+        <!-- the résumé: one more row on the seabed that opens in place, like everything else -->
+        <div class="entries cv-row" data-list="resume"></div>
+        <button class="textbtn resurface" data-goto="surface">Back to the surface ↑</button>
+      </div>
+    </div>
+    <p class="foot" id="foot"></p>
+  </section>
+</main>
+
+<nav id="gauge" aria-label="Depth navigation">
+  <div class="g-read"><span id="meters">0</span> m</div>
+  <ol id="glist"></ol>
+</nav>
+
+<div class="controls">
+  <button id="soundBtn" aria-pressed="false" title="Ambient sound (generated live in your browser)"><span class="lbl">Sound off</span></button>
+  <button id="fishBtn" aria-pressed="true" title="Swap the fish cursor for a normal one"><span class="lbl">Fish cursor</span></button>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

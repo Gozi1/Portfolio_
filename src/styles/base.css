@@ -1,0 +1,199 @@
+/* ============================================================
+   One system.
+   Type: Geist for everything, at a few deliberate sizes; Geist Mono only for numbers
+   (dates, depths). Colour: dark ink on the sand, one pale ink in the water.
+   Layout: every section is the same two-column block (heading left, content right)
+   on one grid. Information is plain rows on hairlines that open in place; the ocean
+   does the atmosphere, the page stays quiet.
+   ============================================================ */
+:root{
+  --font:'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono:'Geist Mono', ui-monospace, monospace;
+  --gutter:clamp(20px, 6vw, 96px);
+  --max:1240px;
+  --ink-water:236,246,252;      /* the one ink used under water */
+  --line:rgba(var(--ink-water),.16);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;font-family:var(--font);background:#06173a;color:#2b2112;overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html.fish, html.fish *{cursor:none !important}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0}
+::selection{background:rgba(120,200,240,.4)}
+
+/* layer sandwich: back canvas (0) · page · front canvas (70) */
+#ocean,#fx{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ocean{z-index:0}
+#fx{z-index:70;pointer-events:none}
+/* no z-index on main: the beach text blends into the sand canvas (mix-blend-mode) */
+main{position:relative}
+
+/* the small label above every heading: depth and place */
+.meta{font-family:var(--mono);font-size:.72rem;font-weight:400;letter-spacing:.02em;margin:0 0 1.2rem;opacity:.6}
+.wrap{padding:0 var(--gutter)}
+
+/* ---------- SURFACE / BEACH ---------- */
+#surface{color:#2e2414;position:relative;min-height:100svh;overflow:hidden}
+.hero{position:relative;z-index:3;padding-top:9vh;max-width:calc(var(--max) + var(--gutter) * 2);margin:0 auto;mix-blend-mode:multiply}
+.hero .role{font-size:clamp(1.45rem,2.3vw,2rem);font-weight:400;letter-spacing:-.035em;line-height:1.15;margin:0 0 1.1rem;max-width:26ch}
+.hero .lede{font-size:clamp(1rem,1.25vw,1.12rem);line-height:1.55;font-weight:400;letter-spacing:-.005em;max-width:44ch;margin:0 0 1.6rem;opacity:.85}
+.cue{display:inline-flex;align-items:center;gap:.7rem;font-size:.85rem;font-weight:500;opacity:.75}
+/* Invisible: the sand canvas engraves the name in this exact box */
+.sandname{position:absolute;left:var(--gutter);bottom:calc(22% + 4vh);margin:0;z-index:1;font-family:var(--font);font-weight:300;font-size:clamp(5rem,min(17vw,24vh),13rem);line-height:.85;letter-spacing:-.06em;color:transparent;white-space:nowrap;pointer-events:none;user-select:none}
+.bottle{position:absolute;right:14vw;top:calc(78% + 10px);z-index:4;padding:6px;animation:bottle 8s ease-in-out infinite}
+@keyframes bottle{0%,100%{transform:translate(0,0) rotate(-3deg)}50%{transform:translate(-8px,-4px) rotate(2deg)}}
+
+/* ---------- ZONES: the same block everywhere ---------- */
+.zone{position:relative}
+#shallows,#reef,#twilight,#abyss{color:rgb(var(--ink-water))}
+/* the right-hand margin is kept clear for the depth gauge and the two small controls */
+.block{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,4vw,64px);max-width:calc(var(--max) + var(--gutter) * 2);margin:0 auto;padding:0 calc(var(--gutter) + var(--rail)) 0 var(--gutter)}
+:root{--rail:clamp(40px,7vw,110px)}
+.block + .block{margin-top:clamp(120px,18vh,220px)}
+.b-head{position:sticky;top:14vh;align-self:start}
+.b-head h2{font-size:clamp(2.4rem,4.4vw,4rem);font-weight:400;line-height:1;letter-spacing:-.045em;margin:0 0 1.1rem}
+.b-head .sub{font-size:1rem;line-height:1.55;margin:0;max-width:30ch;opacity:.68}
+
+.prose p{font-size:clamp(1.1rem,1.4vw,1.3rem);line-height:1.6;font-weight:300;letter-spacing:-.005em;margin:0 0 1.2rem;max-width:44ch}
+.prose p:first-child{font-size:clamp(1.3rem,1.9vw,1.7rem);line-height:1.4;font-weight:400;letter-spacing:-.02em}
+
+/* ---------- ENTRIES: rows on hairlines that open in place ---------- */
+.entries{border-top:1px solid var(--line)}
+.entry{border-bottom:1px solid var(--line);--lit:1}
+.e-row{display:grid;grid-template-columns:5.5rem minmax(0,1fr) 1.5rem;gap:0 24px;align-items:baseline;width:100%;text-align:left;padding:28px 0 26px;position:relative;transition:opacity .4s}
+.e-when{font-family:var(--mono);font-size:.75rem;opacity:.55;padding-top:.35em}
+.e-title{display:block;font-size:clamp(1.35rem,2vw,1.75rem);font-weight:400;letter-spacing:-.03em;line-height:1.15}
+.e-org{display:block;font-size:.92rem;opacity:.6;margin-top:.35rem}
+.e-blurb{display:block;font-size:.98rem;line-height:1.55;opacity:.78;margin-top:.9rem;max-width:56ch;font-weight:300}
+.e-icon{position:relative;width:14px;height:14px;align-self:center;opacity:.6;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.e-icon::before,.e-icon::after{content:'';position:absolute;left:0;top:50%;width:14px;height:1px;background:currentColor}
+.e-icon::after{transform:rotate(90deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.entry.open .e-icon::after{transform:rotate(0)}
+/* light passes along the row you're on, the way it moves through water */
+.e-row::before{content:'';position:absolute;inset:0 -24px;background:linear-gradient(90deg,rgba(var(--ink-water),0),rgba(var(--ink-water),.06) 30%,rgba(var(--ink-water),0));opacity:0;transition:opacity .5s;pointer-events:none}
+.e-row:hover::before,.e-row:focus-visible::before{opacity:1}
+.e-row:hover .e-icon{opacity:1}
+.e-row:focus-visible{outline:1px solid rgba(var(--ink-water),.5);outline-offset:4px}
+
+/* a project with a screenshot: it shows faintly behind the row on hover, as if through water */
+.entry.has-img .e-row::after{content:'';position:absolute;top:10px;bottom:10px;right:40px;width:min(38%,320px);background:var(--img) center/cover no-repeat;opacity:0;filter:saturate(.5) blur(1px);
+  -webkit-mask-image:radial-gradient(closest-side,#000 40%,transparent);mask-image:radial-gradient(closest-side,#000 40%,transparent);transition:opacity .6s;pointer-events:none}
+.entry.has-img .e-row:hover::after{opacity:.22}
+.entry.has-img.open .e-row::after{opacity:0}
+.e-shot{margin:0 0 1.8rem;border-radius:2px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.e-shot img{display:block;width:100%;height:auto}
+.e-detail{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s cubic-bezier(.2,.8,.2,1)}
+.entry.open .e-detail{grid-template-rows:1fr}
+.e-detail > div{overflow:hidden;padding-left:calc(5.5rem + 24px)}
+.e-inner{padding:2px 0 36px;max-width:62ch;opacity:0;transform:translateY(-6px);transition:opacity .4s,transform .5s}
+.entry.open .e-inner{opacity:1;transform:none;transition-delay:.12s}
+
+/* detail content (templates.js) */
+.e-inner .d-lede{font-size:1.08rem;line-height:1.6;margin:0 0 1.8rem;font-weight:300}
+.d-sec{margin:0 0 1.6rem}
+.d-sec h4{font-family:var(--mono);font-weight:400;font-size:.72rem;opacity:.55;margin:0 0 .8rem}
+.d-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.d-list li{position:relative;padding-left:20px;line-height:1.55;font-weight:300}
+.d-list li::before{content:'';position:absolute;left:0;top:.8em;width:8px;height:1px;background:currentColor;opacity:.6}
+.chips{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem;opacity:.85}
+.chips > span{position:relative}
+.d-link{display:inline-flex;gap:.5rem;align-items:center;font-weight:500;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
+.d-story p{line-height:1.65;margin:0 0 1rem;font-weight:300}
+.d-quote{font-size:1.25rem;line-height:1.45;letter-spacing:-.015em;border-left:1px solid currentColor;padding-left:18px;margin:1.4rem 0;opacity:.9}
+.songs{list-style:none;padding:0;margin:0}
+.songs li{display:flex;align-items:baseline;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.songs li b{font-weight:400;font-size:1.1rem}
+.songs li i{font-family:var(--mono);font-style:normal;font-size:.72rem;line-height:1.5;opacity:.55;margin-left:auto;max-width:58%;text-align:right}
+.todo{display:block;border:1px dashed currentColor;padding:8px 12px;opacity:.55;font-style:italic}
+.d-list li.todo{padding-left:12px}.d-list li.todo::before{display:none}
+.chips > span.todo{display:inline-block;padding:4px 10px}
+.todo-tag{font-family:var(--mono);font-style:normal;font-size:.62rem;margin-right:.5rem;opacity:.8}
+
+.training{margin-top:64px}
+.training ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px 32px}
+.training li{font-size:.95rem;line-height:1.45}
+.training li b{display:block;font-weight:500}
+.training li span{opacity:.6}
+.training li small{font-family:var(--mono);font-size:.72rem;opacity:.5;margin-left:.4rem}
+.earlier{margin:28px 0 0;font-size:.85rem;line-height:1.6;opacity:.6;font-weight:300}
+.earlier .meta{margin-right:.8rem}
+
+/* ---------- CONTACT ---------- */
+#abyss{min-height:120vh}
+.contact .b-head h2{font-size:clamp(2.6rem,5vw,4.6rem)}
+.seabed{align-self:end;padding-top:18vh}
+.mail{display:flex;align-items:baseline;flex-wrap:wrap;gap:20px}
+.mail a{font-size:clamp(1.4rem,2.6vw,2.2rem);font-weight:400;letter-spacing:-.03em;text-decoration:none}
+.textbtn{font-family:var(--mono);font-size:.75rem;opacity:.6;border-bottom:1px solid currentColor;padding-bottom:1px}
+.textbtn:hover{opacity:1}
+.links{list-style:none;padding:0;margin:2rem 0 0;display:flex;flex-wrap:wrap;gap:12px 32px}
+.links a{text-decoration:none;font-size:1rem}
+.resurface{margin-top:3rem}
+
+/* the résumé row on the seabed: same row and hairlines as the rest, its page laid out as a CV */
+.cv-row{margin-top:3rem}
+.cv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;padding-bottom:1.4rem;margin-bottom:1.8rem;border-bottom:1px solid var(--line)}
+.cv-name{font-size:1.5rem;font-weight:400;letter-spacing:-.03em;margin:0}
+.cv-role{font-size:.92rem;opacity:.6;margin:.3rem 0 0}
+.cv-contact{font-family:var(--mono);font-size:.72rem;line-height:1.7;opacity:.6;margin:0;text-align:right}
+.cv-item{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:0 18px;padding:0 0 1.2rem}
+.cv-when{font-family:var(--mono);font-size:.7rem;opacity:.5;padding-top:.3em}
+.cv-what{margin:0 0 .5rem;line-height:1.45}
+.cv-what b{font-weight:500}
+.cv-note{margin:0;opacity:.7;font-weight:300;line-height:1.5}
+.cv-actions{margin:2rem 0 0;display:flex;flex-wrap:wrap;gap:16px 32px}
+.e-inner .cv{display:none}   /* the full CV is only for saving/printing */
+.cv-summary{margin:0 0 1.6rem;line-height:1.55}
+.cv .cv-note b{font-weight:500}
+#print-cv{display:none}
+@media (max-width:560px){.cv-item{grid-template-columns:1fr}.cv-contact{text-align:left}}
+
+/* "Save as PDF" without a PDF file: print only the résumé, black on white */
+@media print{
+  html.printing body{background:#fff!important}
+  html.printing body > :not(#print-cv){display:none!important}
+  html.printing #print-cv{display:block;color:#111;font-family:var(--sans,'Geist',sans-serif);padding:0;--line:rgba(0,0,0,.15)}
+  #print-cv .cv-actions,#print-cv .todo{display:none}
+  #print-cv .cv-item{break-inside:avoid}
+  @page{margin:16mm}
+}
+.foot{position:absolute;left:var(--gutter);bottom:24px;font-family:var(--mono);font-size:.7rem;opacity:.4;margin:0;color:rgb(var(--ink-water))}
+
+/* ---------- FIXED UI: as little as possible ---------- */
+body{--ui:#3a2e1b}
+body[data-tone=dark]{--ui:rgb(var(--ink-water))}
+#gauge{position:fixed;right:clamp(14px,2vw,28px);top:50%;transform:translateY(-50%);z-index:40;color:var(--ui);transition:color .6s;text-align:right}
+.g-read{font-family:var(--mono);font-size:.78rem;margin-bottom:14px;font-variant-numeric:tabular-nums;opacity:.85}
+#gauge ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#gauge li a{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:5px 0;text-decoration:none;font-size:.76rem}
+#gauge li a span{opacity:0;transform:translateX(6px);transition:opacity .3s,transform .3s}
+#gauge:hover li a span,#gauge li a.on span,#gauge li a:focus-visible span{opacity:.75;transform:none}
+#gauge li a i{width:14px;height:1px;background:currentColor;opacity:.35;transition:width .3s,opacity .3s}
+#gauge li a.on i{width:26px;opacity:.9}
+
+.controls{position:fixed;right:clamp(14px,2vw,28px);bottom:20px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px;color:var(--ui);transition:color .6s}
+.controls button{font-family:var(--mono);font-size:.7rem;opacity:.55;transition:opacity .3s}
+.controls button:hover,.controls button[aria-pressed=true]{opacity:.9}
+
+/* ---------- LOADER ---------- */
+#loader{position:fixed;inset:0;z-index:100;background:#04132a;transition:opacity .6s ease}
+#loader.done{opacity:0;pointer-events:none}
+
+/* ---------- RESPONSIVE / MOTION ---------- */
+@media (max-width:860px){
+  :root{--rail:0px}
+  .block{grid-template-columns:1fr;gap:28px}
+  .controls{flex-direction:row;gap:16px;left:clamp(14px,2vw,28px);right:auto}
+  .b-head{position:static}
+  .e-row{grid-template-columns:minmax(0,1fr) 1.5rem;gap:4px 16px}
+  .e-when{grid-column:1 / -1;padding:0}
+  .e-detail > div{padding-left:0}
+  #gauge ol{display:none}
+  #gauge{top:auto;bottom:20px;transform:none}
+  .bottle{right:8vw}
+}
+@media (prefers-reduced-motion:reduce){
+  .bottle{animation:none}
+  .e-detail,.e-inner{transition:none}
+}

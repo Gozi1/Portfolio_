@@ -1,0 +1,16 @@
+/* ============================================================
+   Per-zone spacing and the two places where the world changes how text behaves.
+   ============================================================ */
+#shallows{padding-top:22vh}
+#reef{padding-top:34vh}
+#twilight{padding-top:48vh}
+#abyss{padding-top:56vh}
+
+/* TWILIGHT: there's almost no light this deep. Rows are dim until the fish's lure (or your
+   pointer) comes near; then they come up, the way things appear in a torch beam. */
+#twilight .entry{--lit:0}
+#twilight .e-row,#twilight .e-detail{opacity:calc(.28 + var(--lit) * .72)}
+#twilight .entry.open .e-row,#twilight .entry.open .e-detail{opacity:1}
+
+/* DEEP: the contact details glow faintly on the seabed and brighten in the lure's light */
+.seabed [data-glow]{--glow:0;color:rgba(var(--ink-water),calc(.6 + var(--glow) * .4));text-shadow:0 0 calc(var(--glow) * 18px) rgba(120,220,255,calc(var(--glow) * .5))}

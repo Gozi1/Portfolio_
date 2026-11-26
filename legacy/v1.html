@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en" class="fish">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sam — Dive In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   THEME — tweak colours and fonts here
+   ============================================================ */
+:root{
+  --font-display:'Fraunces', Georgia, serif;
+  --font-body:'Bricolage Grotesque', system-ui, sans-serif;
+  --font-mono:'DM Mono', ui-monospace, monospace;
+  --gutter:clamp(20px, 7vw, 110px);
+  --gauge-room:clamp(70px, 11vw, 190px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;font-family:var(--font-body);background:#06173a;color:#0b2a44;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+html.fish, html.fish *{cursor:none !important}
+a{color:inherit}
+button{font:inherit;color:inherit}
+::selection{background:rgba(120,220,255,.45)}
+
+#ocean,#fx{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ocean{z-index:0}
+#fx{z-index:70;pointer-events:none}
+main{position:relative;z-index:2;will-change:transform}
+
+.kicker{font-family:var(--font-mono);font-size:.76rem;letter-spacing:.09em;text-transform:uppercase;opacity:.78;margin:0 0 .9rem}
+.wrap{padding-left:var(--gutter);padding-right:var(--gauge-room)}
+
+/* ---------- SURFACE / BEACH ---------- */
+#surface{--ink:#4a3418;color:var(--ink);position:relative;min-height:100svh;overflow:hidden}
+#surface::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(130,92,44,.20) 1px,transparent 1.3px),radial-gradient(rgba(255,255,255,.45) 1px,transparent 1.3px),radial-gradient(rgba(160,120,70,.12) 1.5px,transparent 2px);
+  background-size:7px 7px,11px 11px,23px 23px;background-position:0 0,3px 5px,9px 2px;
+  -webkit-mask-image:linear-gradient(#000 55%,transparent 76%);mask-image:linear-gradient(#000 55%,transparent 76%)}
+.hero{position:relative;z-index:3;padding-top:14vh;max-width:820px}
+.sandname{font-family:var(--font-display);font-weight:850;font-size:clamp(7rem,23vw,17.5rem);line-height:.78;margin:0 0 .25em -.04em;letter-spacing:-.045em;color:#e8d2a2;
+  text-shadow:0 1px 0 rgba(255,255,255,.75),0 -2px 1px rgba(105,70,28,.5),0 -1px 0 rgba(105,70,28,.35),0 3px 8px rgba(255,248,230,.5)}
+.lede{font-size:clamp(1.08rem,1.55vw,1.32rem);line-height:1.5;max-width:40ch;margin:0 0 2.2rem}
+.cue{display:inline-flex;align-items:center;gap:.7rem;font-family:var(--font-mono);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;background:none;border:0;padding:0;color:inherit}
+.cue svg{animation:cue 2.2s ease-in-out infinite}
+@keyframes cue{0%,100%{transform:translateY(-3px)}50%{transform:translateY(5px)}}
+
+.wet{position:absolute;left:0;right:0;top:calc(78% - 110px);height:110px;background:linear-gradient(transparent,rgba(140,100,52,.22));animation:wet 7s ease-in-out infinite;pointer-events:none;z-index:1}
+@keyframes wet{0%,100%{opacity:.6}50%{opacity:1}}
+.shore{position:absolute;left:-25%;width:150%;top:78%;height:130px;transform:translateY(-55%);pointer-events:none;z-index:2}
+.shore svg{width:100%;height:100%;display:block}
+.shore .l1{animation:lap 7s ease-in-out infinite}
+.shore .l2{animation:lap 7s ease-in-out -2.3s infinite}
+.shore .l3{animation:lap 9s ease-in-out -4s infinite}
+@keyframes lap{0%,100%{transform:translate(-4%,10px)}50%{transform:translate(2%,-14px)}}
+
+.prints{position:absolute;right:24vw;top:18vh;width:170px;height:58vh;z-index:1;pointer-events:none;opacity:.55}
+.beachthing{position:absolute;z-index:2;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.beachthing:hover{transform:rotate(18deg) scale(1.08)}
+.bottle{position:absolute;right:15vw;top:calc(78% + 8px);z-index:4;background:none;border:0;padding:6px;animation:bottle 5.5s ease-in-out infinite;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bottle span{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:#05405f;opacity:.8}
+@keyframes bottle{0%,100%{transform:translate(0,0) rotate(-6deg)}50%{transform:translate(-14px,-9px) rotate(5deg)}}
+
+/* ---------- ZONES ---------- */
+.zone{position:relative;color:var(--ink)}
+.z-head h2{font-family:var(--font-display);font-weight:720;font-size:clamp(2.7rem,6.4vw,5.6rem);line-height:.92;letter-spacing:-.025em;margin:0 0 1rem}
+.z-head .sub{font-size:1.12rem;line-height:1.5;max-width:36ch;margin:0;opacity:.88}
+.z-head .swim{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.2rem;font-family:var(--font-mono);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.z-head .swim svg{animation:swim 2.4s ease-in-out infinite}
+@keyframes swim{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
+
+#shallows{--ink:#04304d;padding-top:16vh;
+  --glass:linear-gradient(140deg,rgba(255,255,255,.58),rgba(255,255,255,.2));--glass-edge:rgba(255,255,255,.75);--glass-hi:rgba(255,255,255,.95);--glass-shadow:rgba(0,70,110,.45);--pill:rgba(4,48,77,.08);--glow:transparent}
+#reef{--ink:#f2fbff;padding-top:8vh;
+  --glass:linear-gradient(140deg,rgba(255,255,255,.27),rgba(255,255,255,.07));--glass-edge:rgba(255,255,255,.38);--glass-hi:rgba(255,255,255,.55);--glass-shadow:rgba(0,25,60,.6);--pill:rgba(255,255,255,.15);--glow:transparent}
+#reef .z-head{margin-left:auto;max-width:640px;text-align:right}
+#reef .z-head .sub{margin-left:auto}
+#twilight{--ink:#dff1ff;padding-top:10vh;
+  --glass:linear-gradient(140deg,rgba(120,200,255,.15),rgba(60,120,200,.04));--glass-edge:rgba(130,210,255,.3);--glass-hi:rgba(160,230,255,.32);--glass-shadow:rgba(0,0,0,.7);--pill:rgba(130,210,255,.13);--glow:rgba(80,200,255,.3)}
+#twilight .z-head h2{font-style:italic;font-weight:500}
+#abyss{--ink:#d6ecff;padding-top:12vh;min-height:125vh;--pill:rgba(130,210,255,.12)}
+
+.descent{position:relative;pointer-events:none}
+.descent span{position:absolute;left:var(--gutter);font-family:var(--font-mono);font-size:.72rem;letter-spacing:.1em;color:var(--tick,rgba(255,255,255,.5));display:flex;align-items:center;gap:.6rem}
+.descent span::before{content:'';width:34px;height:1px;background:currentColor}
+
+/* ---------- LATERAL TRACKS ---------- */
+.track-wrap{position:relative;margin-top:2.4rem}
+.track{display:flex;gap:clamp(16px,2.4vw,34px);overflow-x:auto;scroll-snap-type:x mandatory;padding:34px var(--gauge-room) 56px var(--gutter);scrollbar-width:none;overscroll-behavior-x:contain;outline:none}
+.track::-webkit-scrollbar{display:none}
+.track.dragging{scroll-snap-type:none;user-select:none}
+.track:focus-visible{box-shadow:inset 0 0 0 2px rgba(255,255,255,.5);border-radius:20px}
+.card{flex:0 0 clamp(272px,29vw,380px);scroll-snap-align:start;scroll-margin-left:var(--gutter);perspective:900px;animation:drift var(--dur,7s) ease-in-out var(--d,0s) infinite alternate}
+@keyframes drift{from{transform:translate3d(-6px,-6px,0) rotate(-.7deg)}to{transform:translate3d(6px,8px,0) rotate(.8deg)}}
+.card-in{position:relative;height:100%;min-height:320px;padding:26px 26px 22px;border-radius:26px;background:var(--glass);border:1px solid var(--glass-edge);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
+  box-shadow:inset 0 1px 0 var(--glass-hi),0 30px 60px -30px var(--glass-shadow),0 0 46px -12px var(--glow);
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .45s cubic-bezier(.2,.8,.2,1);overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
+.card-in::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.38),transparent 42%);opacity:0;transition:opacity .3s}
+.card:hover .card-in::before{opacity:1}
+.card-in::after{content:'';position:absolute;left:-30%;right:-30%;top:-60%;height:80%;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent);transform:rotate(-8deg);pointer-events:none}
+.card h3{font-family:var(--font-display);font-weight:650;font-size:1.75rem;line-height:1.05;margin:0 0 .35rem;letter-spacing:-.01em}
+.card .org{font-weight:600;margin:0 0 1rem;opacity:.85}
+.card .blurb{line-height:1.5;margin:0 0 1.2rem;opacity:.92}
+.tags{list-style:none;margin:0 0 1.3rem;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.tags li{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.04em;padding:5px 10px;border-radius:99px;background:var(--pill)}
+.dive-btn{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:.5rem;background:none;border:0;padding:6px 0;font-weight:650;letter-spacing:.01em;border-bottom:1.5px solid currentColor}
+.dive-btn svg{transition:transform .3s}
+.card:hover .dive-btn svg{transform:translate(3px,3px)}
+
+.track-ctl{display:flex;align-items:center;gap:14px;padding:0 var(--gauge-room) 0 var(--gutter);margin-top:-18px}
+.track-ctl button.arrow{width:44px;height:44px;border-radius:50%;border:1px solid var(--glass-edge,rgba(255,255,255,.4));background:var(--pill);display:grid;place-items:center;transition:transform .2s}
+.track-ctl button.arrow:hover{transform:scale(1.08)}
+.dots{display:flex;gap:8px;margin-left:6px}
+.dots button{width:9px;height:9px;padding:0;border-radius:50%;border:1.5px solid currentColor;background:transparent;opacity:.6;transition:.3s}
+.dots button.on{background:currentColor;opacity:1;transform:scale(1.25)}
+
+.training{margin-top:4.5rem}
+.training ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.training li{padding:10px 16px;border-radius:16px;background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:.95rem}
+.training li b{font-weight:650}
+.training li small{font-family:var(--font-mono);font-size:.72rem;opacity:.7;margin-left:.4rem}
+
+/* ---------- CONTACT ---------- */
+.contact h2{font-family:var(--font-display);font-weight:400;font-style:italic;font-size:clamp(2.8rem,6.6vw,6rem);line-height:.95;margin:0 0 1rem;letter-spacing:-.02em}
+.mail{display:inline-flex;align-items:center;gap:14px;margin-top:2.2rem;padding:14px 14px 14px 22px;border-radius:20px;background:rgba(100,180,255,.08);border:1px solid rgba(130,210,255,.28);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 0 50px -14px rgba(80,200,255,.35)}
+.mail span{font-family:var(--font-mono);font-size:clamp(.95rem,1.7vw,1.15rem)}
+.pillbtn{border:1px solid rgba(130,210,255,.4);background:rgba(130,210,255,.12);border-radius:99px;padding:9px 16px;font-weight:600}
+.links{list-style:none;padding:0;margin:2rem 0 0;display:flex;flex-wrap:wrap;gap:22px}
+.links a{text-decoration:none;border-bottom:1px solid rgba(214,236,255,.4);padding-bottom:2px}
+.links a:hover{border-color:currentColor}
+.resurface{margin-top:5rem;display:inline-flex;align-items:center;gap:.6rem;background:none;border:0;padding:0;font-family:var(--font-mono);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.seafloor{position:absolute;left:0;right:0;bottom:0;height:28vh;pointer-events:none}
+.seafloor svg{width:100%;height:100%;display:block}
+.foot{position:absolute;left:var(--gutter);bottom:22px;font-family:var(--font-mono);font-size:.7rem;opacity:.45;z-index:2}
+
+/* ---------- FIXED UI ---------- */
+body{--ui-ink:#073453;--ui-glass:rgba(255,255,255,.42);--ui-edge:rgba(255,255,255,.75)}
+body[data-tone=dark]{--ui-ink:#e4f4ff;--ui-glass:rgba(8,34,72,.38);--ui-edge:rgba(140,210,255,.25)}
+#gauge{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:40;color:var(--ui-ink);padding:16px 14px 16px 16px;border-radius:22px;background:var(--ui-glass);border:1px solid var(--ui-edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:color .6s,background .6s,border-color .6s;min-width:132px}
+.g-read{font-family:var(--font-mono);font-size:1.5rem;font-weight:500;line-height:1;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.g-read small{font-size:.75rem;margin-left:3px;opacity:.7}
+.g-zone{font-family:var(--font-mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;opacity:.65;margin-bottom:14px}
+#gauge ol{list-style:none;margin:0;padding:0 0 0 2px;position:relative}
+#gauge ol::before{content:'';position:absolute;left:6px;top:8px;bottom:8px;width:1px;background:currentColor;opacity:.3}
+#gauge li a{display:flex;align-items:center;gap:10px;padding:6px 0;text-decoration:none;font-size:.85rem;opacity:.65;transition:opacity .3s}
+#gauge li a:hover,#gauge li a.on{opacity:1}
+#gauge li a .dot{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;background:transparent;flex:none;position:relative;z-index:1;transition:.3s}
+#gauge li a.on .dot{background:currentColor;transform:scale(1.3)}
+#gauge li a em{font-style:normal;font-family:var(--font-mono);font-size:.66rem;opacity:.6;margin-left:auto;padding-left:8px}
+
+.controls{position:fixed;left:18px;bottom:18px;z-index:40;display:flex;gap:10px;color:var(--ui-ink)}
+.controls button{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border-radius:99px;background:var(--ui-glass);border:1px solid var(--ui-edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:.85rem;font-weight:600;color:var(--ui-ink);transition:color .6s,background .6s}
+.controls button[aria-pressed=true]{box-shadow:0 0 0 2px rgba(120,230,255,.5)}
+.eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+.eq i{width:2.5px;height:30%;background:currentColor;border-radius:2px}
+button[aria-pressed=true] .eq i{animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.3s !important}.eq i:nth-child(3){animation-delay:-.6s !important}
+@keyframes eq{0%,100%{height:25%}50%{height:100%}}
+
+/* ---------- DIVE PANEL (detail pages) ---------- */
+#dive{position:fixed;inset:0;z-index:55;display:grid;place-items:end center;pointer-events:none}
+#dive .scrim{position:absolute;inset:0;background:rgba(2,14,34,.5);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:0;transition:opacity .45s}
+#dive .panel{position:relative;width:min(800px,94vw);max-height:88vh;overflow:auto;margin-bottom:3vh;border-radius:30px;padding:clamp(26px,4.5vw,54px);transform:translateY(calc(100% + 8vh));visibility:hidden;transition:transform .7s cubic-bezier(.2,.9,.2,1),visibility 0s linear .7s;
+  -webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);scrollbar-width:thin}
+#dive.open{pointer-events:auto}
+#dive.open .scrim{opacity:1}
+#dive.open .panel{transform:none;visibility:visible;transition:transform .7s cubic-bezier(.2,.9,.2,1),visibility 0s}
+#dive[data-tone=light] .panel{background:linear-gradient(160deg,rgba(242,253,255,.86),rgba(196,238,250,.74));color:#05304c;border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,0 40px 90px -30px rgba(0,50,90,.6)}
+#dive[data-tone=dark] .panel{background:linear-gradient(160deg,rgba(16,52,98,.86),rgba(4,16,40,.92));color:#e2f3ff;border:1px solid rgba(130,210,255,.26);box-shadow:inset 0 1px 0 rgba(160,230,255,.25),0 0 80px -20px rgba(80,200,255,.35)}
+.d-close{position:sticky;top:0;float:right;margin:-8px -8px 0 0;border:1px solid currentColor;background:transparent;border-radius:99px;padding:8px 14px;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;opacity:.75;z-index:2}
+.d-close:hover{opacity:1}
+.d-head h2{font-family:var(--font-display);font-weight:700;font-size:clamp(2.3rem,5vw,3.6rem);line-height:.98;margin:0 0 .4rem;letter-spacing:-.02em}
+.d-org{font-weight:600;font-size:1.15rem;margin:0 0 1.6rem;opacity:.85}
+.d-lede{font-size:1.2rem;line-height:1.55;margin:0 0 2rem;max-width:56ch}
+.d-sec{margin:0 0 1.8rem}
+.d-sec h4{font-family:var(--font-mono);font-weight:500;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin:0 0 .8rem}
+.d-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.d-list li{position:relative;padding-left:24px;line-height:1.5}
+.d-list li::before{content:'';position:absolute;left:2px;top:.45em;width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;opacity:.6}
+.d-list li.todo,.todo{display:block;border:1.5px dashed currentColor;border-radius:12px;padding:8px 12px 8px 30px;opacity:.6;font-style:italic}
+.d-list li.todo::before{left:10px;top:.95em}
+.chips > span.todo{display:inline-block;border-style:dashed;padding:6px 12px}
+.todo-tag{font-family:var(--font-mono);font-style:normal;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;margin-right:.5rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips > span{font-family:var(--font-mono);font-size:.74rem;padding:6px 12px;border-radius:99px;border:1px solid currentColor;opacity:.8}
+.status{display:inline-block;font-family:var(--font-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;border-radius:99px;background:rgba(120,230,200,.22);margin-bottom:1rem}
+.d-link{display:inline-flex;gap:.5rem;align-items:center;font-weight:650;text-decoration:none;border-bottom:1.5px solid currentColor;padding-bottom:2px}
+.d-story p{font-size:1.1rem;line-height:1.65;margin:0 0 1rem;max-width:58ch}
+.d-quote{font-family:var(--font-display);font-style:italic;font-size:1.5rem;line-height:1.3;border-left:2px solid currentColor;padding-left:18px;margin:1.6rem 0;opacity:.9}
+/* custom: music */
+.wavebars{display:flex;align-items:center;gap:3px;height:70px;margin:1.4rem 0 1.8rem}
+.wavebars span{flex:1;max-width:6px;border-radius:3px;background:currentColor;opacity:.75;height:20%;animation:wb 1.5s ease-in-out infinite;animation-delay:calc(var(--i) * -.07s)}
+@keyframes wb{0%,100%{height:12%}50%{height:var(--h,90%)}}
+.songs{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.songs li{display:flex;align-items:baseline;gap:14px;padding:14px 18px;border-radius:16px;border:1px solid rgba(130,210,255,.25);background:rgba(130,210,255,.06)}
+.songs li b{font-family:var(--font-display);font-size:1.3rem;font-weight:600}
+.songs li i{font-family:var(--font-mono);font-size:.7rem;opacity:.6;margin-left:auto}
+
+/* ---------- LOADER ---------- */
+#loader{position:fixed;inset:0;z-index:100;background:radial-gradient(130% 95% at 50% 115%,#0e5592 0%,#05214a 55%,#020b1f 100%);display:grid;place-items:center;color:#d8f3ff;transition:transform 1.25s cubic-bezier(.75,0,.2,1)}
+#loader::after{content:'';position:absolute;left:0;right:0;top:calc(100% - 1px);height:80px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 80' preserveAspectRatio='none'><path d='M0 0h1200v34c-100 34-200 34-300 0s-200-34-300 0-200 34-300 0S100 0 0 34z' fill='%230e5592'/></svg>") 0 0/100% 100% no-repeat}
+#loader.done{transform:translateY(-118%)}
+.l-bubbles{position:absolute;inset:0;overflow:hidden}
+.l-bubbles span{position:absolute;bottom:-50px;border-radius:50%;border:1.5px solid rgba(200,240,255,.55);background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.65),transparent 38%);animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0)}35%{transform:translate(16px,-40vh)}70%{transform:translate(-10px,-80vh)}100%{transform:translate(8px,-125vh)}}
+.l-text{position:relative;text-align:center}
+.l-text p{font-family:var(--font-display);font-style:italic;font-size:clamp(1.8rem,4vw,2.8rem);margin:0 0 .4rem}
+.l-text span{font-family:var(--font-mono);font-size:.8rem;letter-spacing:.14em;opacity:.7}
+
+/* ---------- RESPONSIVE / MOTION ---------- */
+@media (max-width:760px){
+  :root{--gauge-room:20px}
+  #gauge{top:auto;bottom:18px;right:14px;transform:none;padding:10px 12px;min-width:0}
+  #gauge ol,.g-zone{display:none}
+  .g-read{font-size:1.1rem;margin:0}
+  .prints{display:none}
+  .bottle{right:8vw}
+  .controls button .lbl{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .card,.shore *,.bottle,.wet,.cue svg,.z-head .swim svg{animation:none !important}
+}
+</style>
+</head>
+<body data-tone="light">
+
+<canvas id="ocean" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div id="loader" aria-hidden="true">
+  <div class="l-bubbles"></div>
+  <div class="l-text"><p>Taking a deep breath</p><span><b id="l-pct">0</b>%</span></div>
+</div>
+
+<main id="main">
+  <!-- SURFACE -->
+  <section id="surface" class="zone">
+    <div class="wet"></div>
+    <svg class="prints" id="prints" viewBox="0 0 170 560" preserveAspectRatio="none"></svg>
+    <div id="beachthings"></div>
+    <div class="wrap hero">
+      <p class="kicker" id="h-kicker"></p>
+      <h1 class="sandname" id="h-name"></h1>
+      <p class="lede" id="h-lede"></p>
+      <button class="cue" data-goto="shallows">
+        <svg width="16" height="22" viewBox="0 0 16 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 1v19M2 14l6 6 6-6"/></svg>
+        Scroll to dive
+      </button>
+    </div>
+    <div class="shore" aria-hidden="true">
+      <svg viewBox="0 0 1800 130" preserveAspectRatio="none">
+        <path class="l3" d="M0 70 C150 40 300 95 450 68 S750 40 900 70 1200 98 1350 66 1650 42 1800 70 V130 H0Z" fill="rgba(160,232,238,.55)"/>
+        <path class="l2" d="M0 76 C120 56 260 96 420 74 S720 50 880 78 1180 100 1340 72 1640 52 1800 76 V130 H0Z" fill="rgba(185,240,242,.7)"/>
+        <path class="l1" d="M0 82 C140 66 300 100 460 82 S760 62 920 84 1220 102 1380 80 1660 64 1800 82" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="5" stroke-linecap="round" stroke-dasharray="40 14 90 10 20 18"/>
+      </svg>
+    </div>
+    <button class="bottle" id="bottle" aria-label="Message in a bottle: about me">
+      <svg width="104" height="46" viewBox="0 0 120 52" aria-hidden="true">
+        <rect x="8" y="10" width="80" height="32" rx="15" fill="rgba(150,225,195,.5)" stroke="rgba(255,255,255,.85)" stroke-width="1.5"/>
+        <rect x="86" y="19" width="20" height="14" rx="4" fill="rgba(150,225,195,.5)" stroke="rgba(255,255,255,.85)" stroke-width="1.5"/>
+        <rect x="103" y="19.5" width="11" height="13" rx="3" fill="#b98652"/>
+        <rect x="24" y="18" width="50" height="16" rx="8" fill="#f8edd3"/>
+        <path d="M30 23h38M30 28h28" stroke="#c9b48a" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M18 15h58" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+      </svg>
+      <span>About me</span>
+    </button>
+  </section>
+
+  <!-- SHALLOWS: WORK -->
+  <section id="shallows" class="zone">
+    <div class="wrap z-head">
+      <p class="kicker">10 m · the shallows</p>
+      <h2>Work</h2>
+      <p class="sub">Where I've earned my keep, newest first.</p>
+      <span class="swim">Swim sideways <svg width="22" height="10" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 5h19M16 1l4 4-4 4"/></svg></span>
+    </div>
+    <div class="track-wrap" data-list="jobs"></div>
+    <div class="wrap training">
+      <p class="kicker">Training</p>
+      <ul id="training"></ul>
+    </div>
+  </section>
+
+  <div class="descent" style="height:34vh;--tick:rgba(4,48,77,.45)"><span style="top:30%">30 m</span><span style="top:75%">45 m</span></div>
+
+  <!-- REEF: PROJECTS -->
+  <section id="reef" class="zone">
+    <div class="wrap z-head">
+      <p class="kicker">60 m · the reef</p>
+      <h2>Things I've built</h2>
+      <p class="sub">Some live, some half-finished, all mine.</p>
+      <span class="swim">Swim sideways <svg width="22" height="10" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 5h19M16 1l4 4-4 4"/></svg></span>
+    </div>
+    <div class="track-wrap" data-list="projects"></div>
+  </section>
+
+  <div class="descent" style="height:60vh"><span style="top:20%">120 m</span><span style="top:55%">200 m</span><span style="top:88%">260 m</span></div>
+
+  <!-- TWILIGHT: HOBBIES -->
+  <section id="twilight" class="zone">
+    <div class="wrap z-head">
+      <p class="kicker">300 m · the twilight zone</p>
+      <h2>Off the clock</h2>
+      <p class="sub">The stuff I'd do for free. Most of it, I do.</p>
+      <span class="swim">Swim sideways <svg width="22" height="10" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 5h19M16 1l4 4-4 4"/></svg></span>
+    </div>
+    <div class="track-wrap" data-list="hobbies"></div>
+  </section>
+
+  <div class="descent" style="height:80vh"><span style="top:25%">600 m</span><span style="top:65%">1,000 m</span></div>
+
+  <!-- ABYSS: CONTACT -->
+  <section id="abyss" class="zone">
+    <div class="wrap contact">
+      <p class="kicker">1,500 m · the deep</p>
+      <h2>Made it this far down?</h2>
+      <p class="sub" style="font-size:1.15rem;opacity:.85">Then we should probably talk.</p>
+      <div class="mail"><span id="mail"></span><button class="pillbtn" id="copy">Copy</button></div>
+      <ul class="links" id="links"></ul>
+      <div><button class="resurface" data-goto="surface">
+        <svg width="16" height="22" viewBox="0 0 16 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 21V2M2 8l6-6 6 6"/></svg>
+        Resurface</button></div>
+    </div>
+    <div class="seafloor" aria-hidden="true">
+      <svg viewBox="0 0 1600 300" preserveAspectRatio="none">
+        <path d="M0 210 C120 170 220 230 360 190 S600 120 760 180 1000 240 1150 175 1420 140 1600 190 V300 H0Z" fill="#030c1d"/>
+        <path d="M0 250 C180 220 300 270 480 240 S820 200 1000 245 1300 270 1600 235 V300 H0Z" fill="#010611"/>
+        <g fill="#7ef0ff"><circle cx="300" cy="205" r="2.2" opacity=".8"/><circle cx="312" cy="198" r="1.4" opacity=".6"/><circle cx="905" cy="212" r="2" opacity=".7"/><circle cx="1240" cy="168" r="2.4" opacity=".8"/><circle cx="1252" cy="176" r="1.3" opacity=".5"/><circle cx="640" cy="160" r="1.6" opacity=".6"/></g>
+      </svg>
+    </div>
+    <p class="foot" id="foot"></p>
+  </section>
+</main>
+
+<nav id="gauge" aria-label="Depth navigation">
+  <div class="g-read"><span id="meters">0</span><small>m</small></div>
+  <div class="g-zone" id="gzone">Shore</div>
+  <ol id="glist"></ol>
+</nav>
+
+<div class="controls">
+  <button id="soundBtn" aria-pressed="false" title="Lo-fi and waves (generated live in your browser)">
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">Sound off</span>
+  </button>
+  <button id="fishBtn" aria-pressed="true" title="Swap the fish cursor for a normal one">
+    <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true"><path d="M1 2.5 4.5 6 1 9.5V2.5Zm3.5 3.5C6 2.6 9 1 12 1c3 0 5 2.5 5 5s-2 5-5 5c-3 0-6-1.6-7.5-5Z"/></svg>
+    <span class="lbl">Fish cursor</span>
+  </button>
+</div>
+
+<div id="dive" aria-hidden="true">
+  <div class="scrim" data-close></div>
+  <article class="panel" role="dialog" aria-modal="true" aria-labelledby="dive-title">
+    <button class="d-close" data-close>Close</button>
+    <div id="dive-body"></div>
+  </article>
+</div>
+
+<script>
+/* =====================================================================
+   CONTENT — edit everything about you here.
+   Every entry needs: id, type. "template" is optional: if it's missing,
+   the entry uses the template named after its type.
+   Lines starting with "TODO " show as dashed "edit me" placeholders.
+   ===================================================================== */
+const CONTENT = {
+  name: 'Sam',
+  kicker: '0 m · Lagos, on the shoreline',
+  lede: "I've spent the last few years keeping computers, networks and people on speaking terms. On the side I build things: a job-search toolkit, a French app, small games in Godot.",
+  email: 'hello@yourdomain.com',               // TODO: your real address
+  links: [
+    { label: 'LinkedIn', href: '#' },          // TODO
+    { label: 'GitHub', href: '#' },            // TODO
+    { label: 'letterreal.ca', href: 'https://letterreal.ca' },
+    { label: 'wandizi.com', href: 'https://wandizi.com' },
+  ],
+
+  about: {
+    id: 'about', type: 'about', tone: 'light',
+    title: "Hi, I'm Sam.",
+    paragraphs: [
+      "I studied Computer Engineering at Mohawk College, then picked up web development at Lighthouse Labs and cybersecurity at the Toronto School of Management. After that came a few years of IT support and security work in Canada.",
+      "These days I'm in Lagos. I run LetterReal, help with my father's fashion brand, Wandizi, and I'm looking for my next role, in IT or somewhere more creative.",
+      "TODO Something only you would say. Why you build things, or what you're chasing right now."
+    ]
+  },
+
+  jobs: [
+    { id: 'r2-unified', type: 'job', title: 'IT Support Analyst', org: 'R2 Unified Technologies',
+      when: '2025', dates: 'Jan – Dec 2025', place: 'Ontario, Canada',
+      blurb: 'Front-line support: tickets, accounts, devices, and the occasional mystery outage.',
+      tags: ['Support', 'Troubleshooting'],
+      summary: 'TODO One or two sentences on what the job actually was and who you supported.',
+      highlights: ['TODO The fix you did most often, and how quickly', 'TODO One time you untangled something bigger than a ticket', 'TODO A number: tickets a week, users supported, systems looked after'],
+      tools: ['TODO The tools you actually used'] },
+    { id: 'e-panzer', type: 'job', label: 'Internship', title: 'Cyber Security Analyst', org: 'E-Panzer',
+      when: '2024', dates: '2024', place: 'Remote',
+      blurb: 'A security internship on the analyst side of the house.',
+      tags: ['Security', 'Internship'],
+      summary: 'TODO What you worked on, and what you learned that stuck.',
+      highlights: ['TODO A concrete task or finding', 'TODO A tool or process you got hands-on with'],
+      tools: [] },
+    { id: 'pro-consulting', type: 'job', label: 'Internship', title: 'Support Developer', org: 'PRO Computer Consulting',
+      when: '2021–22', dates: '2021 – 2022', place: 'Remote',
+      blurb: 'Part developer, part fixer: supporting and patching software for clients.',
+      tags: ['Development', 'Internship'],
+      summary: 'TODO What kind of software, for whom, and your part in it.',
+      highlights: ['TODO Something you shipped or fixed'],
+      tools: [] },
+  ],
+
+  training: [
+    { what: 'Computer Engineering', where: 'Mohawk College', when: '2017–21' },
+    { what: 'Web Development', where: 'Lighthouse Labs', when: '2022–23' },
+    { what: 'Cybersecurity', where: 'Toronto School of Management', when: '' },
+    { what: 'AZ-900', where: 'Microsoft Azure Fundamentals', when: '' },
+  ],
+
+  projects: [
+    { id: 'letterreal', type: 'project', title: 'LetterReal', org: 'Job-search toolkit',
+      when: 'Live', status: 'Live', role: 'Everything: product, build, marketing',
+      blurb: 'AI-powered job-search help built for newcomers to Canada and recent grads.',
+      tags: ['Product', 'AI', 'Solo'],
+      summary: "LetterReal helps people who are new to the Canadian job market put together applications that actually land. I run it end to end.",
+      highlights: ['TODO The feature you are proudest of', 'TODO Users, letters generated, or another number', 'TODO One hard problem and how you solved it'],
+      stack: ['TODO Your stack'],
+      link: { href: 'https://letterreal.ca', label: 'Visit letterreal.ca' } },
+    { id: 'wandizi', type: 'project', title: 'Wandizi', org: 'African fashion on Shopify',
+      when: 'Ongoing', status: 'Ongoing', role: 'Store and technical support',
+      blurb: "My father's brand. I keep the store and the technical side running.",
+      tags: ['Shopify', 'E-commerce', 'Family'],
+      summary: 'TODO What you handle for the store: setup, products, ads, fixes.',
+      highlights: ['TODO Something you improved, with a result if you have one'],
+      stack: ['Shopify'],
+      link: { href: 'https://wandizi.com', label: 'Visit wandizi.com' } },
+    { id: 'french-app', type: 'project', title: 'French, fast', org: 'Working title',
+      when: 'Building', status: 'In progress', role: 'Solo build',
+      blurb: 'An app for getting to conversational French as quickly as possible.',
+      tags: ['App', 'AI', 'Languages'],
+      summary: "I'm learning French and building the tool I wanted to exist while doing it.",
+      highlights: ['TODO How it works, in one line', 'TODO What is done and what is next'],
+      stack: [] },
+    { id: 'godot', type: 'project', title: 'Godot experiments', org: 'Games in C#',
+      when: 'Ongoing', status: 'Ongoing', role: 'Self-taught',
+      blurb: 'Prototypes, mechanics, and the occasional thing that turns into a game.',
+      tags: ['Godot', 'C#', 'Games'],
+      summary: 'TODO Your favourite prototype and what makes it fun.',
+      highlights: ['TODO Link a playable build or a short clip'],
+      stack: ['Godot', 'C#'] },
+  ],
+
+  hobbies: [
+    { id: 'music', type: 'hobby', template: 'music', title: 'Songwriting', org: 'Bluesy rap, made in FL Studio',
+      when: 'Paused', blurb: 'On a break, not retired.', tags: ['Writing', 'Production'],
+      songs: [ { name: 'Black Hole', note: 'TODO a line about it, or a link' },
+               { name: 'Love Us Again', note: 'TODO a line about it, or a link' } ] },
+    { id: 'fiction', type: 'hobby', title: 'Short fiction', org: 'Stories that lean fantastical',
+      when: 'Since 2026', blurb: 'Studying the craft and writing short stories, mostly the strange kind.', tags: ['Writing'],
+      story: ['TODO What draws you to the fantastical.', 'TODO What you are drafting now.'],
+      quote: 'TODO A line from one of your stories.' },
+    { id: 'reading', type: 'hobby', title: 'Reading', org: 'A nightly Bradbury habit',
+      when: 'Nightly', blurb: 'Ray Bradbury before bed, and whatever else is on the pile.', tags: ['Books'],
+      story: ['TODO The challenge, how it started, and what you are reading now.'],
+      quote: '' },
+  ],
+};
+
+/* =====================================================================
+   TEMPLATES — one function per page type. To add a new kind of page,
+   add a function here and set  template: 'yourname'  on an entry.
+   ===================================================================== */
+const isTodo = s => typeof s === 'string' && s.startsWith('TODO ');
+const txt = s => isTodo(s) ? `<span class="todo"><span class="todo-tag">Edit me</span>${s.slice(5)}</span>` : (s || '');
+const list = (title, arr) => !arr || !arr.length ? '' : `<section class="d-sec"><h4>${title}</h4><ul class="d-list">${arr.map(x => isTodo(x) ? `<li class="todo"><span class="todo-tag">Edit me</span>${x.slice(5)}</li>` : `<li>${x}</li>`).join('')}</ul></section>`;
+const chips = (title, arr) => !arr || !arr.length ? '' : `<section class="d-sec"><h4>${title}</h4><div class="chips">${arr.map(x => isTodo(x) ? `<span class="todo"><span class="todo-tag">Edit me</span>${x.slice(5)}</span>` : `<span>${x}</span>`).join('')}</div></section>`;
+
+const TEMPLATES = {
+  job: e => `
+    <header class="d-head"><p class="kicker">${e.dates}${e.place ? ' · ' + e.place : ''}${e.label ? ' · ' + e.label : ''}</p>
+      <h2 id="dive-title">${e.title}</h2><p class="d-org">${e.org}</p></header>
+    <p class="d-lede">${txt(e.summary)}</p>
+    ${list('What I did', e.highlights)}
+    ${chips('Tools', e.tools)}`,
+
+  project: e => `
+    <header class="d-head"><span class="status">${e.status}</span>
+      <h2 id="dive-title">${e.title}</h2><p class="d-org">${e.org} · ${e.role}</p></header>
+    <p class="d-lede">${txt(e.summary)}</p>
+    ${list('Highlights', e.highlights)}
+    ${chips('Built with', e.stack)}
+    ${e.link ? `<p><a class="d-link" href="${e.link.href}" target="_blank" rel="noopener">${e.link.label} <span aria-hidden="true">↗</span></a></p>` : ''}`,
+
+  hobby: e => `
+    <header class="d-head"><p class="kicker">${e.when}</p><h2 id="dive-title">${e.title}</h2><p class="d-org">${e.org}</p></header>
+    <div class="d-story">${(e.story || []).map(p => `<p>${txt(p)}</p>`).join('')}</div>
+    ${e.quote ? `<blockquote class="d-quote">${txt(e.quote)}</blockquote>` : ''}`,
+
+  music: e => `
+    <header class="d-head"><p class="kicker">${e.when} · FL Studio</p><h2 id="dive-title">${e.title}</h2><p class="d-org">${e.org}</p></header>
+    <div class="wavebars" aria-hidden="true">${Array.from({length: 56}, (_, i) => `<span style="--i:${i};--h:${30 + Math.round(Math.abs(Math.sin(i * 1.7)) * 65)}%"></span>`).join('')}</div>
+    <section class="d-sec"><h4>Songs</h4><ol class="songs">${e.songs.map(s => `<li><b>${s.name}</b><i>${isTodo(s.note) ? 'edit me: ' + s.note.slice(5) : s.note}</i></li>`).join('')}</ol></section>`,
+
+  about: e => `
+    <header class="d-head"><p class="kicker">Message in a bottle</p><h2 id="dive-title">${e.title}</h2></header>
+    <div class="d-story">${e.paragraphs.map(p => `<p>${txt(p)}</p>`).join('')}</div>`,
+};
+
+/* =====================================================================
+   ENGINE — you shouldn't need to touch anything below to add content.
+   ===================================================================== */
+(() => {
+const $ = s => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const coarse = matchMedia('(pointer: coarse)').matches;
+
+const ZONES = [
+  { id: 'surface', label: 'Shore', m: 0 },
+  { id: 'shallows', label: 'Work', m: 10 },
+  { id: 'reef', label: 'Projects', m: 60 },
+  { id: 'twilight', label: 'Hobbies', m: 300 },
+  { id: 'abyss', label: 'Contact', m: 1500 },
+];
+
+/* ---------- render content ---------- */
+const ALL = new Map();
+const ZONE_OF = { jobs: 'shallows', projects: 'reef', hobbies: 'twilight' };
+$('#h-kicker').textContent = CONTENT.kicker;
+$('#h-name').textContent = CONTENT.name;
+$('#h-lede').textContent = CONTENT.lede;
+$('#mail').textContent = CONTENT.email;
+$('#links').innerHTML = CONTENT.links.map(l => `<li><a href="${l.href}" target="_blank" rel="noopener">${l.label}</a></li>`).join('');
+$('#foot').textContent = `© ${new Date().getFullYear()} ${CONTENT.name}`;
+$('#training').innerHTML = CONTENT.training.map(t => `<li><b>${t.what}</b> · ${t.where}${t.when ? `<small>${t.when}</small>` : ''}</li>`).join('');
+ALL.set(CONTENT.about.id, { ...CONTENT.about, zone: 'surface' });
+
+const arrowSVG = d => `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="${d}"/></svg>`;
+document.querySelectorAll('.track-wrap').forEach(wrap => {
+  const key = wrap.dataset.list, items = CONTENT[key] || [], zone = ZONE_OF[key];
+  items.forEach(e => ALL.set(e.id, { ...e, zone }));
+  wrap.innerHTML = `
+    <div class="track" tabindex="0" aria-label="${key}">${items.map(e => `
+      <article class="card" style="--d:${(-Math.random() * 7).toFixed(2)}s;--dur:${(5.5 + Math.random() * 3).toFixed(2)}s">
+        <div class="card-in" data-open="${e.id}">
+          <p class="kicker">${e.when} · ${e.label || ({ job: 'Job', project: 'Project', hobby: 'Hobby' }[e.type] || e.type)}</p>
+          <h3>${e.title}</h3>
+          <p class="org">${e.org || ''}</p>
+          <p class="blurb">${e.blurb || ''}</p>
+          <ul class="tags">${(e.tags || []).map(t => `<li>${t}</li>`).join('')}</ul>
+          <button class="dive-btn" data-open="${e.id}">Dive in ${arrowSVG('M4 4l9 9M13 6v7H6')}</button>
+        </div>
+      </article>`).join('')}
+    </div>
+    <div class="track-ctl">
+      <button class="arrow" data-dir="-1" aria-label="Previous">${arrowSVG('M11 3L5 9l6 6')}</button>
+      <button class="arrow" data-dir="1" aria-label="Next">${arrowSVG('M7 3l6 6-6 6')}</button>
+      <div class="dots">${items.map((_, i) => `<button aria-label="Go to item ${i + 1}"${i ? '' : ' class="on"'}></button>`).join('')}</div>
+    </div>`;
+  setupTrack(wrap);
+});
+
+/* ---------- beach decoration ---------- */
+(function beach() {
+  const star = (R, r) => { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; d += (i ? 'L' : 'M') + (32 + Math.cos(a) * rr).toFixed(1) + ' ' + (32 + Math.sin(a) * rr).toFixed(1); } return d + 'Z'; };
+  const things = [
+    { x: '62%', y: '30%', w: 54, svg: `<svg viewBox="0 0 64 64"><path d="${star(28, 11)}" fill="#f2946a" stroke="#d96f45" stroke-width="2.5" stroke-linejoin="round"/><g fill="#ffd2b8">${[0,1,2,3,4].map(i => { const a = -Math.PI/2 + i*2*Math.PI/5; return `<circle cx="${(32+Math.cos(a)*15).toFixed(1)}" cy="${(32+Math.sin(a)*15).toFixed(1)}" r="1.8"/>`; }).join('')}<circle cx="32" cy="32" r="2.4"/></g></svg>` },
+    { x: '80%', y: '52%', w: 46, svg: `<svg viewBox="0 0 64 56"><path d="M32 52 C10 50 4 30 8 18 C14 6 50 6 56 18 C60 30 54 50 32 52Z" fill="#f6dccb" stroke="#d9a98c" stroke-width="2"/>${[-3,-1.5,0,1.5,3].map(k => `<path d="M32 50 Q${32 + k*6} 26 ${32 + k*8.5} 10" stroke="#d9a98c" stroke-width="1.6" fill="none"/>`).join('')}<rect x="25" y="48" width="14" height="6" rx="3" fill="#e8bea5"/></svg>` },
+    { x: '48%', y: '60%', w: 30, svg: `<svg viewBox="0 0 40 40"><path d="M20 4c9 0 15 7 15 15 0 9-8 16-15 16-8 0-13-6-13-12 0-6 5-10 10-10 4 0 7 3 7 6 0 3-2 5-5 5" fill="none" stroke="#c9967a" stroke-width="3" stroke-linecap="round"/></svg>` },
+  ];
+  $('#beachthings').innerHTML = things.map(t => `<div class="beachthing" style="left:${t.x};top:${t.y};width:${t.w}px">${t.svg}</div>`).join('');
+  let p = '';
+  for (let i = 0; i < 9; i++) {
+    const t = i / 8, x = 120 - t * 90 + Math.sin(t * 5) * 18, y = 20 + t * 520, side = i % 2 ? 1 : -1;
+    p += `<g transform="translate(${(x + side * 9).toFixed(1)} ${y.toFixed(1)}) rotate(${(-12 + Math.sin(t * 4) * 10).toFixed(1)})"><ellipse rx="6.5" ry="11" fill="rgba(120,84,40,.28)"/><ellipse cy="-14" rx="4.5" ry="3.5" fill="rgba(120,84,40,.22)"/></g>`;
+  }
+  $('#prints').innerHTML = p;
+})();
+
+/* ---------- gauge ---------- */
+$('#glist').innerHTML = ZONES.map(z => `<li><a href="#${z.id}" data-goto="${z.id}"><span class="dot"></span>${z.label}<em>${z.m.toLocaleString('en-US')} m</em></a></li>`).join('');
+const gaugeLinks = [...document.querySelectorAll('#glist a')];
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-goto]');
+  if (!g) return;
+  e.preventDefault();
+  goTo(g.dataset.goto);
+});
+function goTo(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+}
+addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea')) return;
+  if (e.key === 'Escape') closeDive();
+  if (/^[1-5]$/.test(e.key) && !dive.classList.contains('open')) goTo(ZONES[+e.key - 1].id);
+});
+
+/* ---------- canvases ---------- */
+const bg = $('#ocean'), fx = $('#fx');
+const bctx = bg.getContext('2d'), fctx = fx.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight;
+  for (const c of [bg, fx]) { c.width = W * DPR; c.height = H * DPR; }
+  bctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  fctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  measure();
+}
+
+/* ---------- layout + depth model ---------- */
+const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+let L = { wl: 600, tops: [0, 800, 1600, 2400, 3200], docH: 4000, depth: [], colors: [] };
+function measure() {
+  const main = $('#main');
+  const surf = $('#surface');
+  L.tops = ZONES.map(z => document.getElementById(z.id).offsetTop + main.offsetTop);
+  L.wl = surf.offsetTop + surf.offsetHeight * 0.78;
+  L.docH = document.documentElement.scrollHeight;
+  const t = L.tops, vh = H;
+  L.depth = [[L.wl, 0, 0], [t[1], 10, 0.08], [t[2], 60, 0.3], [t[3], 300, 0.6], [t[4], 1500, 0.88], [L.docH, 4000, 1]];
+  L.colors = [
+    [0, '#f7e9cc'], [L.wl - 160, '#f0ddb6'], [L.wl - 34, '#e0c896'], [L.wl - 4, '#c9efe9'], [L.wl + 30, '#b4eef2'],
+    [t[1] + vh * 0.5, '#6fd3ea'], [t[2], '#3fb0dc'], [t[2] + vh * 0.6, '#2390c8'], [t[3], '#155c95'],
+    [t[3] + vh * 0.9, '#0d3468'], [t[4], '#061a3d'], [L.docH, '#01050f'],
+  ].map(([y, c]) => [y, hex(c)]);
+  placeWorld();
+}
+function colorAt(y) {
+  const s = L.colors;
+  if (y <= s[0][0]) return s[0][1];
+  for (let i = 1; i < s.length; i++) if (y <= s[i][0]) {
+    const k = (y - s[i - 1][0]) / Math.max(1, s[i][0] - s[i - 1][0]);
+    return s[i - 1][1].map((v, j) => lerp(v, s[i][1][j], k));
+  }
+  return s[s.length - 1][1];
+}
+function depthAt(y) {
+  const s = L.depth;
+  if (y <= s[0][0]) return { m: 0, n: 0 };
+  for (let i = 1; i < s.length; i++) if (y <= s[i][0]) {
+    const k = (y - s[i - 1][0]) / Math.max(1, s[i][0] - s[i - 1][0]);
+    return { m: lerp(s[i - 1][1], s[i][1], k), n: lerp(s[i - 1][2], s[i][2], k) };
+  }
+  return { m: 4000, n: 1 };
+}
+const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const shade = (c, k) => c.map(v => k > 0 ? v + (255 - v) * k : v * (1 + k));
+const mixStops = (stops, t) => {
+  for (let i = 1; i < stops.length; i++) if (t <= stops[i][0]) {
+    const k = (t - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]);
+    return stops[i - 1][1].map((v, j) => lerp(v, stops[i][1][j], k));
+  }
+  return stops[stops.length - 1][1];
+};
+
+/* ---------- state ---------- */
+const S = {
+  mx: innerWidth * 0.5, my: innerHeight * 0.5, hasMouse: false, hover: false,
+  lastY: scrollY, vel: 0, storm: 0, lat: 0, t: 0, zone: -1,
+  fishOn: !coarse && !reduced,
+};
+if (!S.fishOn) document.documentElement.classList.remove('fish');
+const fishBtn = $('#fishBtn');
+if (coarse) fishBtn.style.display = 'none';
+fishBtn.setAttribute('aria-pressed', S.fishOn);
+fishBtn.addEventListener('click', () => {
+  S.fishOn = !S.fishOn;
+  document.documentElement.classList.toggle('fish', S.fishOn);
+  fishBtn.setAttribute('aria-pressed', S.fishOn);
+});
+
+addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') return;
+  S.mx = e.clientX; S.my = e.clientY; S.hasMouse = true;
+}, { passive: true });
+document.addEventListener('pointerover', e => { S.hover = !!e.target.closest('a,button,[data-open],.track'); });
+addEventListener('pointerdown', e => {
+  if (e.pointerType === 'touch') return;
+  burst(e.clientX, e.clientY, 9, 1.4);
+  const dx = e.clientX - F.x, dy = e.clientY - F.y, d = Math.hypot(dx, dy) || 1;
+  F.vx += dx / d * 5; F.vy += dy / d * 5;
+});
+
+/* ---------- world objects ---------- */
+let jellies = [], kelp = [], schools = [];
+function placeWorld() {
+  const t = L.tops, vh = H;
+  jellies = [
+    { x: 0.14, y: t[3] + vh * 0.15, r: 34, hue: 195, ph: 0 },
+    { x: 0.84, y: t[3] + vh * 0.75, r: 26, hue: 285, ph: 2 },
+    { x: 0.32, y: t[4] - vh * 0.45, r: 42, hue: 175, ph: 4 },
+    { x: 0.74, y: t[4] + vh * 0.2, r: 30, hue: 210, ph: 1.3 },
+    { x: 0.22, y: t[4] + vh * 0.7, r: 22, hue: 320, ph: 3.1 },
+  ];
+  kelp = [0.025, 0.06, 0.1, 0.9, 0.94, 0.975].map((x, i) => ({ x, base: t[3] - vh * 0.05, h: vh * (0.75 + (i % 3) * 0.18), ph: i * 1.7, w: 10 - (i % 3) * 2 }));
+  schools = [
+    { cy: t[1] + vh * 0.25, n: 14, col: [235, 250, 255], sp: 0.35, amp: 0.32, fish: [] },
+    { cy: t[2] + vh * 0.95, n: 18, col: [255, 214, 110], sp: 0.28, amp: 0.28, fish: [] },
+  ];
+  for (const s of schools) for (let i = 0; i < s.n; i++) s.fish.push({ lag: i * 0.07, ox: (Math.random() - 0.5) * 70, oy: (Math.random() - 0.5) * 40, px: 0, py: 0, ax: 0, ay: 0 });
+}
+
+/* ---------- particles ---------- */
+const P = [];
+const PN = reduced ? 40 : (innerWidth < 700 ? 70 : 140);
+function spawnP(p, y) {
+  p.x = Math.random() * W; p.y = y; p.z = 0.3 + Math.random() * 0.7; p.ph = Math.random() * 6.28;
+  const d = depthAt(scrollY + y).n;
+  if (d < 0.5) p.kind = Math.random() < 0.7 ? 'bubble' : 'mote';
+  else p.kind = Math.random() < 0.5 ? 'snow' : 'glow';
+  p.r = p.kind === 'bubble' ? 1.5 + Math.random() * 4 * p.z : p.kind === 'glow' ? 1 + Math.random() * 1.8 : 0.6 + Math.random() * 1.4;
+  p.vy = p.kind === 'bubble' ? -(0.3 + Math.random() * 0.9) * p.z : p.kind === 'snow' ? 0.18 * p.z : (Math.random() - 0.5) * 0.12;
+}
+function initParticles() { P.length = 0; for (let i = 0; i < PN; i++) { const p = {}; spawnP(p, Math.random() * H); P.push(p); } }
+
+/* ---------- fish ---------- */
+const F = { x: innerWidth * 0.5, y: innerHeight * 0.6, vx: 0, vy: 0, ang: 0, tail: 0, land: true, lx: 0, ly: 0 };
+const FISH_COLS = [[0, [255, 138, 66]], [0.35, [255, 208, 64]], [0.65, [120, 205, 255]], [1, [38, 56, 92]]];
+const B = []; // fx bubbles
+function burst(x, y, n, s = 1) { for (let i = 0; i < n; i++) B.push({ x: x + (Math.random() - 0.5) * 14, y: y + (Math.random() - 0.5) * 10, r: 1.5 + Math.random() * 4 * s, vy: 0.6 + Math.random() * 1.6 * s, ph: Math.random() * 6, life: 1 }); }
+function currentAt(wy, t) { return Math.sin(t * 0.23 + wy * 0.0018) * 1.1 + 0.35; }
+
+function updateFish(dt) {
+  let tx = S.mx, ty = S.my;
+  if (!S.hasMouse) { tx = W * 0.5 + Math.sin(S.t * 0.4) * W * 0.25; ty = H * 0.55 + Math.sin(S.t * 0.7) * H * 0.15; }
+  const wy = scrollY + F.y, land = wy < L.wl - 6;
+  if (land !== F.land) { burst(F.x, F.y, 14, 1.2); F.land = land; }
+  const deep = depthAt(wy).n;
+  const dx = tx - F.x, dy = ty - F.y, dist = Math.hypot(dx, dy) || 1;
+  const maxV = land ? 7 : lerp(10, 5.5, deep);
+  const acc = land ? 0.9 : lerp(0.75, 0.42, deep);
+  let ax = dx / dist * Math.min(acc, dist * 0.02), ay = dy / dist * Math.min(acc, dist * 0.02);
+  if (land) { ax *= 1.3; ay *= 0.45; } // crabs scuttle sideways
+  F.vx += ax * dt; F.vy += ay * dt;
+  if (!land) {
+    const c = currentAt(wy, S.t) * (1 + S.storm * 3.5);
+    F.vx += (c * 0.055 + S.lat * 0.04) * dt;
+    F.vy += Math.sin(S.t * 0.7 + wy * 0.01) * 0.03 * (1 + S.storm * 5) * dt;
+  }
+  const damp = Math.pow(land ? 0.8 : 0.9, dt);
+  F.vx *= damp; F.vy *= damp;
+  const sp = Math.hypot(F.vx, F.vy);
+  if (sp > maxV) { F.vx *= maxV / sp; F.vy *= maxV / sp; }
+  F.x = clamp(F.x + F.vx * dt, 0, W); F.y = clamp(F.y + F.vy * dt, 0, H);
+  F.tail += (0.14 + sp * 0.09) * dt;
+  if (sp > 0.25 && !land) {
+    const target = Math.atan2(F.vy, F.vx);
+    let d = target - F.ang; d = Math.atan2(Math.sin(d), Math.cos(d));
+    F.ang += d * Math.min(1, 0.15 * dt);
+  }
+  if (!land && sp > 2.2 && Math.random() < 0.08 * dt) B.push({ x: F.x + Math.cos(F.ang) * 18, y: F.y + Math.sin(F.ang) * 18, r: 1.2 + Math.random() * 2.2, vy: 0.7 + Math.random(), ph: Math.random() * 6, life: 1 });
+  F.deep = deep;
+}
+
+function drawFish(c, x, y, ang, tail, deep) {
+  const col = mixStops(FISH_COLS, deep), s = 17;
+  const lure = clamp((deep - 0.72) / 0.15);
+  c.save(); c.translate(x, y); c.rotate(ang);
+  const flip = Math.cos(ang) < 0; if (flip) c.scale(1, -1);
+  // tail
+  c.save(); c.translate(-s * 0.85, 0); c.rotate(Math.sin(tail) * 0.45);
+  c.fillStyle = rgb(shade(col, -0.18));
+  c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-s * 0.5, -s * 0.2, -s * 0.78, -s * 0.58); c.quadraticCurveTo(-s * 0.55, 0, -s * 0.78, s * 0.58); c.quadraticCurveTo(-s * 0.5, s * 0.2, 0, 0); c.fill();
+  c.restore();
+  // dorsal
+  c.fillStyle = rgb(shade(col, -0.12), 0.95);
+  c.beginPath(); c.moveTo(-s * 0.35, -s * 0.42); c.quadraticCurveTo(-s * 0.05, -s * 1.0 + Math.sin(tail * 0.5) * 2, s * 0.35, -s * 0.46); c.closePath(); c.fill();
+  // body
+  const g = c.createLinearGradient(0, -s * 0.55, 0, s * 0.55);
+  g.addColorStop(0, rgb(shade(col, -0.1))); g.addColorStop(0.55, rgb(col)); g.addColorStop(1, rgb(shade(col, 0.5)));
+  c.fillStyle = g;
+  c.beginPath(); c.moveTo(s, 0); c.bezierCurveTo(s * 0.85, -s * 0.62, -s * 0.5, -s * 0.64, -s * 0.95, 0); c.bezierCurveTo(-s * 0.5, s * 0.6, s * 0.85, s * 0.57, s, 0); c.fill();
+  // gill
+  c.strokeStyle = rgb(shade(col, -0.3), 0.5); c.lineWidth = 1.2;
+  c.beginPath(); c.arc(s * 0.32, 0, s * 0.38, -1.1, 1.1); c.stroke();
+  // pectoral fin
+  c.save(); c.translate(s * 0.12, s * 0.16); c.rotate(0.6 + Math.sin(tail * 1.3) * 0.35);
+  c.fillStyle = rgb(shade(col, 0.25), 0.85); c.beginPath(); c.ellipse(-s * 0.18, 0, s * 0.23, s * 0.08, 0, 0, Math.PI * 2); c.fill();
+  c.restore();
+  // eye
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(s * 0.6, -s * 0.13, s * 0.15, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#0b1a2a'; c.beginPath(); c.arc(s * 0.64, -s * 0.13, s * 0.08, 0, Math.PI * 2); c.fill();
+  // anglerfish lure in the deep
+  if (lure > 0.01) {
+    c.strokeStyle = `rgba(180,220,255,${0.6 * lure})`; c.lineWidth = 1.3;
+    c.beginPath(); c.moveTo(s * 0.45, -s * 0.44); c.quadraticCurveTo(s * 0.9, -s * 1.4, s * 1.45, -s * 0.98); c.stroke();
+    const lg = c.createRadialGradient(s * 1.45, -s * 0.98, 0, s * 1.45, -s * 0.98, s * 1.2);
+    lg.addColorStop(0, `rgba(215,255,255,${lure})`); lg.addColorStop(0.25, `rgba(90,230,255,${0.6 * lure})`); lg.addColorStop(1, 'rgba(90,230,255,0)');
+    c.fillStyle = lg; c.beginPath(); c.arc(s * 1.45, -s * 0.98, s * 1.2, 0, Math.PI * 2); c.fill();
+  }
+  c.restore();
+  const ly = -s * 0.98 * (flip ? -1 : 1), lx = s * 1.45;
+  F.lx = x + lx * Math.cos(ang) - ly * Math.sin(ang);
+  F.ly = y + lx * Math.sin(ang) + ly * Math.cos(ang);
+  F.lure = lure;
+}
+
+function drawCrab(c, x, y, t, vx) {
+  c.save(); c.translate(x, y); c.rotate(clamp(vx * 0.04, -0.25, 0.25));
+  c.strokeStyle = '#c8462e'; c.lineWidth = 2.2; c.lineCap = 'round';
+  for (const sd of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const a = Math.sin(t * 2.2 + i * 1.3 + (sd > 0 ? 1.5 : 0)) * 3;
+      c.beginPath(); c.moveTo(sd * 8, 1 + i * 2.6); c.quadraticCurveTo(sd * 15, -2 + i * 3 + a, sd * 19, 7 + i * 3 + a); c.stroke();
+    }
+    c.beginPath(); c.moveTo(sd * 7, -4); c.quadraticCurveTo(sd * 13, -12, sd * 15, -15); c.stroke();
+    c.fillStyle = '#ff6a4d';
+    c.beginPath(); c.ellipse(sd * 16, -18, 5.5, 4.2, sd * 0.4, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#a8341f'; c.lineWidth = 1.3;
+    c.beginPath(); c.moveTo(sd * 16, -18); c.lineTo(sd * 21, -21 + Math.sin(t * 3) * 1.5); c.stroke();
+    c.strokeStyle = '#c8462e'; c.lineWidth = 2.2;
+  }
+  const g = c.createLinearGradient(0, -8, 0, 8); g.addColorStop(0, '#ff7f5a'); g.addColorStop(1, '#de472e');
+  c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, 12.5, 8.5, 0, 0, Math.PI * 2); c.fill();
+  c.lineWidth = 1.6;
+  for (const sd of [-1, 1]) {
+    c.beginPath(); c.moveTo(sd * 4, -6); c.lineTo(sd * 5, -12); c.stroke();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(sd * 5, -13, 2.6, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#111'; c.beginPath(); c.arc(sd * 5 + (vx > 0 ? 0.8 : -0.8), -13, 1.3, 0, Math.PI * 2); c.fill();
+  }
+  c.restore();
+}
+
+/* ---------- background drawing ---------- */
+function drawJelly(c, x, y, r, hue, t, ph, glow) {
+  const pulse = 1 + Math.sin(t * 1.6 + ph) * 0.09, w = r * pulse, h = r * 0.78 / pulse;
+  c.save(); c.translate(x, y);
+  const g = c.createRadialGradient(0, 0, 0, 0, 0, r * 2.6);
+  g.addColorStop(0, `hsla(${hue},90%,70%,${0.2 * glow})`); g.addColorStop(1, 'hsla(0,0%,0%,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, r * 2.6, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = `hsla(${hue},90%,82%,${0.35 * glow + 0.1})`; c.lineWidth = 1.3;
+  for (let i = 0; i < 6; i++) {
+    const tx = (-0.68 + i * 0.27) * w;
+    c.beginPath(); c.moveTo(tx, 0);
+    for (let s = 1; s <= 11; s++) c.lineTo(tx + Math.sin(t * 1.8 + s * 0.55 + i + ph) * s * 1.5, s * r * 0.27);
+    c.stroke();
+  }
+  const bg2 = c.createLinearGradient(0, -h, 0, h * 0.2);
+  bg2.addColorStop(0, `hsla(${hue},90%,84%,${0.5 * glow + 0.1})`); bg2.addColorStop(1, `hsla(${hue},90%,62%,${0.15 * glow})`);
+  c.fillStyle = bg2;
+  c.beginPath(); c.moveTo(-w, 0); c.bezierCurveTo(-w, -h * 1.35, w, -h * 1.35, w, 0);
+  c.quadraticCurveTo(w * 0.5, h * 0.25, 0, h * 0.1); c.quadraticCurveTo(-w * 0.5, h * 0.25, -w, 0); c.fill();
+  c.strokeStyle = `hsla(${hue},100%,92%,${0.45 * glow})`; c.stroke();
+  c.restore();
+}
+function drawKelp(c, k, sy, t) {
+  const segs = 16, cur = currentAt(scrollY + sy, t);
+  let px = k.x * W, py = sy;
+  for (let i = 1; i <= segs; i++) {
+    const f = i / segs;
+    const nx = k.x * W + (Math.sin(t * 0.8 + k.ph + f * 2.4) * (16 + S.storm * 46) + cur * 22 + S.lat * 3) * f;
+    const ny = sy - k.h * f;
+    c.strokeStyle = `rgba(${lerp(18, 60, f) | 0},${lerp(84, 150, f) | 0},${lerp(70, 110, f) | 0},${0.6 - f * 0.2})`;
+    c.lineWidth = k.w * (1 - f * 0.6); c.lineCap = 'round';
+    c.beginPath(); c.moveTo(px, py); c.lineTo(nx, ny); c.stroke();
+    if (i % 3 === 0) {
+      c.fillStyle = `rgba(40,130,95,${0.45 - f * 0.15})`;
+      c.beginPath(); c.ellipse(nx + (i % 2 ? 8 : -8), ny, 9, 3.5, (i % 2 ? 0.6 : -0.6) + Math.sin(t + i) * 0.2, 0, Math.PI * 2); c.fill();
+    }
+    px = nx; py = ny;
+  }
+}
+function drawSchool(c, s, t) {
+  const sy = s.cy - scrollY;
+  if (sy < -200 || sy > H + 200) return;
+  for (const f of s.fish) {
+    const tt = t * s.sp - f.lag;
+    let x = W * 0.5 + Math.cos(tt) * W * s.amp + f.ox, y = sy + Math.sin(tt * 2) * 70 + f.oy;
+    const dx = x - F.x, dy = y - F.y, d = Math.hypot(dx, dy);
+    if (S.fishOn && d < 110) { f.ax += dx / d * 3; f.ay += dy / d * 3; }
+    f.ax *= 0.94; f.ay *= 0.94;
+    x += f.ax; y += f.ay;
+    const ang = Math.atan2(y - f.py, x - f.px); f.px = x; f.py = y;
+    c.save(); c.translate(x, y); c.rotate(ang);
+    c.fillStyle = rgb(s.col, 0.75);
+    c.beginPath(); c.ellipse(0, 0, 7, 2.6, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.moveTo(-6, 0); c.lineTo(-11, -3.2 + Math.sin(t * 9 + f.lag * 20)); c.lineTo(-11, 3.2 + Math.sin(t * 9 + f.lag * 20)); c.closePath(); c.fill();
+    c.restore();
+  }
+}
+
+function drawBg(dy) {
+  const c = bctx, top = scrollY;
+  // water / sand gradient for exactly this slice of the page
+  const g = c.createLinearGradient(0, 0, 0, H);
+  for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, rgb(colorAt(top + H * i / 8)));
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+
+  const wlS = L.wl - top;
+  const viewDepth = depthAt(top + H * 0.5).n;
+
+  // god rays near the surface
+  const rayI = clamp(1 - (top - L.wl + H * 0.6) / (H * 2.6)) * (1 - S.storm * 0.55 * (0.5 + 0.5 * Math.sin(S.t * 22)));
+  if (rayI > 0.01 && wlS < H) {
+    const sy = Math.max(0, wlS);
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 7; i++) {
+      const bx = W * (0.06 + i * 0.15) + Math.sin(S.t * 0.3 + i * 1.7) * W * 0.04;
+      const spread = W * (0.07 + (i % 3) * 0.03), len = H * 1.15, sway = Math.sin(S.t * 0.25 + i) * W * 0.07;
+      const rg = c.createLinearGradient(0, sy, 0, sy + len);
+      rg.addColorStop(0, `rgba(255,255,235,${0.14 * rayI})`); rg.addColorStop(1, 'rgba(255,255,235,0)');
+      c.fillStyle = rg;
+      c.beginPath(); c.moveTo(bx - 14, sy); c.lineTo(bx + 14, sy); c.lineTo(bx + sway + spread, sy + len); c.lineTo(bx + sway - spread * 0.5, sy + len); c.closePath(); c.fill();
+    }
+    c.restore();
+  }
+
+  // kelp (reef)
+  for (const k of kelp) { const sy = k.base - top; if (sy > -50 && sy - k.h < H + 50) drawKelp(c, k, sy, S.t); }
+  // schools
+  for (const s of schools) drawSchool(c, s, S.t);
+  // jellyfish
+  for (const j of jellies) {
+    const sy = j.y - top + Math.sin(S.t * 0.35 + j.ph) * 34;
+    if (sy < -200 || sy > H + 200) continue;
+    const sx = j.x * W + Math.sin(S.t * 0.12 + j.ph) * 60 + S.storm * Math.sin(S.t * 3 + j.ph) * 40;
+    drawJelly(c, sx, sy, j.r, j.hue, S.t, j.ph, clamp(depthAt(j.y).n * 1.4 - 0.3, 0.2, 1));
+  }
+
+  // particles
+  const cur = currentAt(top + H * 0.5, S.t);
+  for (const p of P) {
+    p.y += p.vy * dtG - dy * p.z * 0.6;
+    p.x += (cur * p.z * 0.45 + S.lat * p.z * 0.8 + Math.sin(S.t * 2 + p.ph) * 0.15 + S.storm * Math.sin(S.t * 6 + p.y * 0.02) * 3.2 * p.z) * dtG;
+    if (S.fishOn) {
+      const dx = p.x - F.x, dyy = p.y - F.y, d2 = dx * dx + dyy * dyy;
+      if (d2 < 8100 && d2 > 1) { const d = Math.sqrt(d2), f = (90 - d) / 90 * 2.2; p.x += dx / d * f; p.y += dyy / d * f; }
+    }
+    if (p.x < -10) p.x = W + 10; else if (p.x > W + 10) p.x = -10;
+    if (p.y < -30) spawnP(p, H + 10 + Math.random() * 40); else if (p.y > H + 30) spawnP(p, -10 - Math.random() * 40);
+    if (top + p.y < L.wl + 10) continue;
+    if (p.kind === 'bubble') {
+      c.strokeStyle = `rgba(255,255,255,${0.5 * p.z})`; c.lineWidth = 1;
+      c.beginPath(); c.arc(p.x, p.y, p.r, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = `rgba(255,255,255,${0.6 * p.z})`; c.beginPath(); c.arc(p.x - p.r * 0.35, p.y - p.r * 0.35, p.r * 0.25, 0, Math.PI * 2); c.fill();
+    } else if (p.kind === 'mote') {
+      c.fillStyle = `rgba(255,255,255,${0.3 * p.z})`; c.fillRect(p.x, p.y, p.r, p.r);
+    } else if (p.kind === 'snow') {
+      c.fillStyle = `rgba(215,232,255,${0.45 * p.z})`; c.beginPath(); c.arc(p.x, p.y, p.r, 0, Math.PI * 2); c.fill();
+    } else {
+      let a = 0.25 + 0.2 * Math.sin(S.t * 2 + p.ph);
+      if (S.fishOn && F.lure > 0) { const d = Math.hypot(p.x - F.lx, p.y - F.ly); a += clamp(1 - d / 260) * F.lure * 0.9; }
+      c.fillStyle = `rgba(110,240,255,${a * 0.25})`; c.beginPath(); c.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2); c.fill();
+      c.fillStyle = `rgba(190,255,255,${a})`; c.beginPath(); c.arc(p.x, p.y, p.r, 0, Math.PI * 2); c.fill();
+    }
+  }
+
+  // deep: vignette + lure light
+  const dk = clamp((viewDepth - 0.55) / 0.4);
+  if (dk > 0) {
+    const vg = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.max(W, H) * 0.75);
+    vg.addColorStop(0, 'rgba(0,3,12,0)'); vg.addColorStop(1, `rgba(0,3,12,${0.65 * dk})`);
+    c.fillStyle = vg; c.fillRect(0, 0, W, H);
+    if (S.fishOn && F.lure > 0) {
+      c.save(); c.globalCompositeOperation = 'lighter';
+      const lg = c.createRadialGradient(F.lx, F.ly, 0, F.lx, F.ly, 240);
+      lg.addColorStop(0, `rgba(90,220,255,${0.22 * F.lure})`); lg.addColorStop(1, 'rgba(90,220,255,0)');
+      c.fillStyle = lg; c.fillRect(F.lx - 240, F.ly - 240, 480, 480);
+      c.restore();
+    }
+  }
+
+  // storm: churned surface lines + darkening
+  if (S.storm > 0.03 && wlS < H * 0.9) {
+    c.fillStyle = `rgba(0,14,36,${S.storm * 0.2})`; c.fillRect(0, Math.max(0, wlS), W, H);
+    c.strokeStyle = `rgba(255,255,255,${0.12 * S.storm})`; c.lineWidth = 2;
+    for (let i = 0; i < 6; i++) {
+      const by = Math.max(0, wlS) + H * (0.08 + i * 0.15);
+      c.beginPath();
+      for (let x = 0; x <= W; x += 24) {
+        const y = by + Math.sin(x * 0.012 + S.t * (3 + i) + i) * (12 + 30 * S.storm) + Math.sin(x * 0.03 - S.t * 5) * 6 * S.storm;
+        x ? c.lineTo(x, y) : c.moveTo(x, y);
+      }
+      c.stroke();
+    }
+  }
+}
+
+function drawFx() {
+  const c = fctx;
+  c.clearRect(0, 0, W, H);
+  for (let i = B.length - 1; i >= 0; i--) {
+    const b = B[i];
+    b.y -= b.vy * dtG; b.x += Math.sin(S.t * 4 + b.ph) * 0.4 + S.storm * 0.8; b.life -= 0.012 * dtG;
+    if (b.life <= 0 || b.y < -20) { B.splice(i, 1); continue; }
+    const land = scrollY + b.y < L.wl;
+    c.strokeStyle = land ? `rgba(255,255,255,${b.life * 0.9})` : `rgba(235,250,255,${b.life * 0.75})`; c.lineWidth = 1.2;
+    c.beginPath(); c.arc(b.x, b.y, b.r, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = `rgba(255,255,255,${b.life * 0.7})`; c.beginPath(); c.arc(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.28, 0, Math.PI * 2); c.fill();
+  }
+  if (!S.fishOn) return;
+  if (F.land) drawCrab(c, F.x, F.y, F.tail, F.vx); else drawFish(c, F.x, F.y, F.ang, F.tail, F.deep || 0);
+  if (S.hasMouse) {
+    const r = S.hover ? 13 : 5, onLand = scrollY + S.my < L.wl;
+    c.strokeStyle = onLand ? 'rgba(74,52,24,.85)' : (depthAt(scrollY + S.my).n < 0.2 ? 'rgba(4,48,77,.85)' : 'rgba(225,245,255,.9)');
+    c.lineWidth = 1.5; c.beginPath(); c.arc(S.mx, S.my, r, 0, Math.PI * 2); c.stroke();
+    if (S.hover) { c.beginPath(); c.arc(S.mx, S.my, 2, 0, Math.PI * 2); c.fillStyle = c.strokeStyle; c.fill(); }
+  }
+}
+
+/* ---------- main loop ---------- */
+const main = $('#main'), metersEl = $('#meters'), gzone = $('#gzone');
+let last = performance.now(), dtG = 1, shownM = -1;
+function frame(now) {
+  dtG = Math.min(3, (now - last) / 16.67); last = now;
+  S.t += dtG / 60;
+  const y = scrollY, dy = y - S.lastY; S.lastY = y;
+  S.vel = S.vel * 0.85 + Math.abs(dy) * 0.15;
+  S.lat *= Math.pow(0.92, dtG);
+
+  // which zone is the middle of the screen in?
+  const mid = y + H * 0.5;
+  let z = 0; for (let i = 0; i < L.tops.length; i++) if (mid >= L.tops[i] - H * 0.1) z = i;
+  if (z !== S.zone) {
+    if (S.zone !== -1) S.storm = Math.min(1, S.storm + 0.7);  // page shift → storm
+    S.zone = z;
+    gaugeLinks.forEach((a, i) => a.classList.toggle('on', i === z));
+    gzone.textContent = ZONES[z].label;
+    document.body.dataset.tone = z <= 1 ? 'light' : 'dark';
+  }
+  S.storm = Math.max(S.storm * Math.pow(0.972, dtG), clamp(S.vel / 70) * 0.8);
+  if (reduced) S.storm = 0;
+
+  // gentle sway of the whole page during storms
+  if (S.storm > 0.02) main.style.transform = `translate3d(${(Math.sin(S.t * 6.5) * S.storm * 7).toFixed(2)}px,${(Math.cos(S.t * 4.9) * S.storm * 5).toFixed(2)}px,0)`;
+  else if (main.style.transform) main.style.transform = '';
+
+  const dd = depthAt(mid);
+  const m = Math.round(dd.m);
+  if (m !== shownM) { metersEl.textContent = m.toLocaleString('en-US'); shownM = m; }
+
+  if (S.fishOn) updateFish(dtG);
+  drawBg(dy);
+  drawFx();
+  Sound.update(depthAt(y + H * 0.4).n, S.storm, y + H * 0.4 < L.wl);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- lateral tracks ---------- */
+function setupTrack(wrap) {
+  const track = wrap.querySelector('.track'), cards = [...track.children], dots = [...wrap.querySelectorAll('.dots button')];
+  const step = () => cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth;
+  wrap.querySelectorAll('.arrow').forEach(b => b.addEventListener('click', () => track.scrollBy({ left: step() * +b.dataset.dir, behavior: reduced ? 'auto' : 'smooth' })));
+  dots.forEach((d, i) => d.addEventListener('click', () => track.scrollTo({ left: step() * i, behavior: reduced ? 'auto' : 'smooth' })));
+  let lastL = 0;
+  track.addEventListener('scroll', () => {
+    const i = Math.round(track.scrollLeft / step());
+    dots.forEach((d, k) => d.classList.toggle('on', k === i));
+    S.lat = clamp(S.lat + (track.scrollLeft - lastL) * 0.05, -6, 6); // swimming sideways stirs a sideways current
+    lastL = track.scrollLeft;
+  }, { passive: true });
+  // drag with the mouse
+  let down = false, moved = false, sx = 0, sl = 0;
+  track.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; down = true; moved = false; sx = e.clientX; sl = track.scrollLeft; });
+  addEventListener('pointermove', e => {
+    if (!down) return;
+    const dx = e.clientX - sx;
+    if (!moved && Math.abs(dx) > 6) { moved = true; track.classList.add('dragging'); }
+    if (moved) track.scrollLeft = sl - dx;
+  });
+  addEventListener('pointerup', () => { if (!down) return; down = false; if (moved) { track.classList.remove('dragging'); setTimeout(() => moved = false, 0); } });
+  track.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+  // glass tilt + highlight
+  cards.forEach(card => {
+    const inn = card.querySelector('.card-in');
+    card.addEventListener('pointermove', e => {
+      const r = inn.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      inn.style.setProperty('--ry', ((px - 0.5) * 10).toFixed(2) + 'deg');
+      inn.style.setProperty('--rx', ((0.5 - py) * 8).toFixed(2) + 'deg');
+      inn.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+      inn.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+    });
+    card.addEventListener('pointerleave', () => { inn.style.setProperty('--rx', '0deg'); inn.style.setProperty('--ry', '0deg'); });
+  });
+}
+
+/* ---------- dive panel ---------- */
+const dive = $('#dive'), diveBody = $('#dive-body');
+let lastFocus = null;
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]');
+  if (o) { openDive(o.dataset.open); return; }
+  if (e.target.closest('[data-close]')) closeDive();
+});
+$('#bottle').addEventListener('click', () => openDive('about'));
+function openDive(id) {
+  const e = ALL.get(id); if (!e) return;
+  const tpl = TEMPLATES[e.template || e.type] || TEMPLATES.job;
+  diveBody.innerHTML = tpl(e);
+  dive.dataset.tone = e.tone || (e.zone === 'shallows' || e.zone === 'surface' ? 'light' : 'dark');
+  dive.querySelector('.panel').scrollTop = 0;
+  dive.classList.add('open'); dive.setAttribute('aria-hidden', 'false');
+  document.documentElement.style.overflow = 'hidden';
+  lastFocus = document.activeElement;
+  setTimeout(() => dive.querySelector('.d-close').focus({ preventScroll: true }), 50);
+  for (let i = 0; i < 26; i++) setTimeout(() => burst(W * 0.5 + (Math.random() - 0.5) * Math.min(W, 800), H + 10, 1, 1.6), i * 18);
+  S.storm = Math.min(1, S.storm + 0.3);
+  try { history.replaceState(null, '', '#' + id); } catch (_) {}
+}
+function closeDive() {
+  if (!dive.classList.contains('open')) return;
+  dive.classList.remove('open'); dive.setAttribute('aria-hidden', 'true');
+  document.documentElement.style.overflow = '';
+  if (lastFocus) lastFocus.focus({ preventScroll: true });
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+}
+function handleHash() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (!h) return;
+  if (ALL.has(h)) { const e = ALL.get(h); goTo(e.zone); setTimeout(() => openDive(h), reduced ? 0 : 900); }
+  else if (ZONES.some(z => z.id === h)) goTo(h);
+}
+
+/* ---------- copy email ---------- */
+$('#copy').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(CONTENT.email); b.textContent = 'Copied'; }
+  catch (_) { b.textContent = 'Select it above'; }
+  setTimeout(() => b.textContent = 'Copy', 1800);
+});
+
+/* =====================================================================
+   SOUND — lo-fi + ocean, synthesised live (no audio files).
+   Deeper = more muffled. Storms = louder waves.
+   ===================================================================== */
+const Sound = (() => {
+  let ctx, master, uw, waveG, waveF, music, noise, on = false, next = 0, step = 0;
+  const BPM = 72, SPB = 60 / BPM;
+  const CHORDS = [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]]; // Fmaj7 Em7 Dm7 Cmaj7
+  const PENTA = [72, 74, 76, 79, 81, 84];
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  function buf(sec, kind) {
+    const b = ctx.createBuffer(1, ctx.sampleRate * sec | 0, ctx.sampleRate), d = b.getChannelData(0);
+    let l = 0;
+    for (let i = 0; i < d.length; i++) {
+      const w = Math.random() * 2 - 1;
+      if (kind === 'brown') { l = (l + 0.02 * w) / 1.02; d[i] = l * 3.5; }
+      else if (kind === 'crackle') d[i] = Math.random() < 0.0007 ? (Math.random() * 2 - 1) * 0.8 : w * 0.01;
+      else d[i] = w;
+    }
+    return b;
+  }
+  function init() {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value = 0;
+    uw = ctx.createBiquadFilter(); uw.type = 'lowpass'; uw.frequency.value = 16000; uw.Q.value = 0.8;
+    const comp = ctx.createDynamicsCompressor();
+    uw.connect(master); master.connect(comp); comp.connect(ctx.destination);
+    // ocean
+    const src = ctx.createBufferSource(); src.buffer = buf(8, 'brown'); src.loop = true;
+    waveF = ctx.createBiquadFilter(); waveF.type = 'lowpass'; waveF.frequency.value = 650;
+    waveG = ctx.createGain(); waveG.gain.value = 0.35;
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.085;
+    const lfoG = ctx.createGain(); lfoG.gain.value = 0.25;
+    lfo.connect(lfoG); lfoG.connect(waveG.gain); lfo.start();
+    src.connect(waveF); waveF.connect(waveG); waveG.connect(uw); src.start();
+    // vinyl crackle
+    const cr = ctx.createBufferSource(); cr.buffer = buf(6, 'crackle'); cr.loop = true;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1400;
+    const crG = ctx.createGain(); crG.gain.value = 0.35;
+    cr.connect(hp); hp.connect(crG); crG.connect(uw); cr.start();
+    // music bus: warm lowpass + tape-ish echo
+    music = ctx.createGain(); music.gain.value = 0.55;
+    const mLP = ctx.createBiquadFilter(); mLP.type = 'lowpass'; mLP.frequency.value = 2300;
+    const dl = ctx.createDelay(1); dl.delayTime.value = SPB * 0.75;
+    const fb = ctx.createGain(); fb.gain.value = 0.3;
+    const wet = ctx.createGain(); wet.gain.value = 0.22;
+    music.connect(mLP); mLP.connect(uw); mLP.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(uw);
+    noise = buf(1, 'white');
+    next = ctx.currentTime + 0.1;
+    setInterval(schedule, 40);
+  }
+  function keys(m, t, dur, v) {
+    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), g2 = ctx.createGain();
+    o1.type = 'sine'; o1.frequency.value = mtof(m); o1.detune.value = Math.random() * 10 - 5;
+    o2.type = 'triangle'; o2.frequency.value = mtof(m) * 2; g2.gain.value = 0.1;
+    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(music);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(v * 0.35, t + 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o1.start(t); o2.start(t); o1.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+  }
+  function bass(m, t, dur) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = mtof(m - 12); o.connect(g); g.connect(music);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.24, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function kick(t) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(115, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.13);
+    g.gain.setValueAtTime(0.55, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+    o.connect(g); g.connect(music); o.start(t); o.stop(t + 0.4);
+  }
+  function hit(t, type, freq, v, len) {
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noise; f.type = type; f.frequency.value = freq; f.Q.value = 0.8;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    s.connect(f); f.connect(g); g.connect(music); s.start(t, Math.random() * 0.5); s.stop(t + len + 0.02);
+  }
+  function play(s, t) {
+    const bar = Math.floor(s / 8) % 4, pos = s % 8, tt = t + (pos % 2 ? SPB * 0.09 : 0), ch = CHORDS[bar];
+    if (pos === 0) { ch.forEach((m, i) => keys(m, tt + i * 0.014, SPB * 3.7, 0.065)); bass(ch[0], tt, SPB * 1.7); }
+    if (pos === 4) bass(ch[0] + 7, tt, SPB * 1.4);
+    if ((pos === 3 || pos === 6) && Math.random() < 0.45) keys(PENTA[Math.random() * PENTA.length | 0], tt, SPB * 1.5, 0.035);
+    if (pos === 0 || pos === 5) kick(tt);
+    if (pos === 2 || pos === 6) hit(tt, 'bandpass', 1800, 0.16, 0.17);
+    hit(tt, 'highpass', 7500, pos % 2 ? 0.025 : 0.045, 0.045);
+  }
+  function schedule() {
+    if (!on) return;
+    if (next < ctx.currentTime - 0.1) next = ctx.currentTime + 0.05; // tab was hidden: skip ahead
+    while (next < ctx.currentTime + 0.25) { play(step, next); next += SPB / 2; step++; }
+  }
+  function update(depth, storm, land) {
+    if (!ctx || !on) return;
+    const t = ctx.currentTime;
+    uw.frequency.setTargetAtTime(land ? 16000 : 9000 * Math.pow(550 / 9000, depth), t, 0.35);
+    waveG.gain.setTargetAtTime(0.35 + storm * 0.65, t, 0.25);
+    waveF.frequency.setTargetAtTime(650 + storm * 2400, t, 0.25);
+  }
+  function toggle() {
+    if (!ctx) init();
+    on = !on;
+    const t = ctx.currentTime;
+    if (on) { ctx.resume(); next = Math.max(next, t + 0.05); master.gain.setTargetAtTime(0.85, t, 0.5); }
+    else master.gain.setTargetAtTime(0, t, 0.3);
+    return on;
+  }
+  return { update, toggle };
+})();
+const soundBtn = $('#soundBtn');
+soundBtn.addEventListener('click', () => {
+  let state = false;
+  try { state = Sound.toggle(); } catch (_) { soundBtn.querySelector('.lbl').textContent = 'No audio'; return; }
+  soundBtn.setAttribute('aria-pressed', state);
+  soundBtn.querySelector('.lbl').textContent = state ? 'Sound on' : 'Sound off';
+});
+
+/* ---------- loader ---------- */
+(function loader() {
+  const el = $('#loader'), lb = el.querySelector('.l-bubbles'), pctEl = $('#l-pct');
+  for (let i = 0; i < 28; i++) {
+    const s = document.createElement('span'), size = 6 + Math.random() * 28;
+    s.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;animation-duration:${3 + Math.random() * 4}s;animation-delay:${-Math.random() * 6}s`;
+    lb.appendChild(s);
+  }
+  const start = performance.now();
+  let ready = false, pct = 0;
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => ready = true);
+  setTimeout(() => ready = true, 3500);
+  const iv = setInterval(() => {
+    const el2 = performance.now() - start;
+    const target = ready && el2 > 1400 ? 100 : Math.min(92, el2 / 16);
+    pct += (target - pct) * 0.2;
+    pctEl.textContent = Math.round(pct);
+    if (pct > 99.3) {
+      clearInterval(iv); pctEl.textContent = '100';
+      measure();
+      el.classList.add('done');
+      setTimeout(() => el.remove(), 1400);
+      setTimeout(handleHash, 600);
+    }
+  }, 40);
+})();
+
+addEventListener('resize', resize);
+addEventListener('load', measure);
+resize();
+initParticles();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
