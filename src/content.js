@@ -26,9 +26,10 @@ export const CONTENT = {
     id: 'about', type: 'about', tone: 'light',
     title: "Hi, I'm Sam.",
     paragraphs: [
-      "I studied Computer Engineering at Mohawk College, then cybersecurity at the Toronto School of Management and web development at Lighthouse Labs. After that came a few years of IT support and security work in Canada.",
-      "These days I'm in Lagos. I run LetterReal, help with my father's fashion brand, Wandizi, and I'm looking for my next role, in IT or somewhere more creative.",
-      "Hand me a problem I've never seen and I won't pretend I know the answer, but I'll know exactly how to go and get it. In IT, that's most of the job. I'm the calm one when the server is down and everyone's refreshing the same page, still friendly when the ticket says URGENT!!!, and borderline obsessive about the things I care about. Exhibit A: you're reading this underwater."
+      "My background is in Computer Engineering, with experience across IT support, cybersecurity and web development. I've spent the last few years working with technology, troubleshooting problems, and figuring out systems I didn't always understand when I first encountered them.",
+      "Outside of traditional IT, I build things. I'm the founder of LetterReal, a tool helping newcomers create better job applications, and I work alongside my family on Wandizi, an African fashion brand.",
+      "I enjoy learning how things work, especially when I don't already know the answer. Give me an unfamiliar problem and I'll probably spend an unreasonable amount of time figuring it out.",
+      "Anyway, welcome. You're reading this underwater."
     ]
   },
 
