@@ -29,7 +29,7 @@ export const CONTENT = {
       "My background is in Computer Engineering, with experience across IT support, cybersecurity and web development. I've spent the last few years working with technology, troubleshooting problems, and figuring out systems I didn't always understand when I first encountered them.",
       "Outside of traditional IT, I build things. I'm the founder of LetterReal, a tool helping newcomers create better job applications, and I work alongside my family on Wandizi, an African fashion brand.",
       "I enjoy learning how things work, especially when I don't already know the answer. Give me an unfamiliar problem and I'll probably spend an unreasonable amount of time figuring it out.",
-      "Anyway, welcome. You're reading this underwater."
+      "Anyway, welcome. You're reading this under the sea."
     ]
   },
 
